@@ -52,8 +52,6 @@ In our version of Wordle, there are 2 key differences from the original:
     - Using python inflex to determine plurality
   - Use 2 different sets of words for valid answer options vs valid guesses
     - Free Source for wordBank: https://github.com/dolph/dictionary/blob/master/enable1.txt
-  - 
-
 
 ---
 

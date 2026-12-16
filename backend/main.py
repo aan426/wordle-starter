@@ -21,15 +21,6 @@ app.add_middleware(
 # Global Variables
 # guess_bank = set()
 
-@app.get("/")
-def read_root():
-    return {"message": "Hello World"}
-
-
-@app.get("/health")
-def health_check():
-    return {"status": "healthy"}
-
 @app.post("/api/wordle/board")
 def create_wordle_board(request: WordleRequest):
     word_len = request.userInput

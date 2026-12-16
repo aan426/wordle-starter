@@ -1,0 +1,85 @@
+
+/* Whole page */
+
+.home-page {
+  min-height: 100vh;
+  background-color: #e6f4ff;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 20px;
+}
+
+/* Welcome box */
+
+.welcome-box {
+  width: 100%;
+  max-width: 450px;
+  min-height: 350px;
+
+  background-color: white;
+  border-radius: 25px;
+
+  padding: 40px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+
+  text-align: center;
+
+  box-shadow: 0 8px 30px rgba(100, 160, 200, 0.12);
+}
+
+/* Welcome text */
+
+.welcome-content h1 {
+  color: #477da8;
+  font-size: 36px;
+  margin-bottom: 15px;
+  transform: translateY(-20px);
+}
+
+.welcome-content p {
+  color: #829eb5;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Start button */
+
+.start-button {
+  background-color: #8bc8f0;
+  color: white;
+
+  padding: 14px 45px;
+  border-radius: 30px;
+
+  font-size: 16px;
+  font-weight: bold;
+
+  text-decoration: none;
+
+  transition: all 0.25s ease;
+}
+
+.start-button:hover {
+  background-color: #65b2e5;
+  transform: translateY(-3px);
+}
+
+/* Mobile */
+
+@media (max-width: 480px) {
+  .welcome-box {
+    min-height: 320px;
+    padding: 30px 20px;
+  }
+
+  .welcome-content h1 {
+    font-size: 30px;
+  }
+}

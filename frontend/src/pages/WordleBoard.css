@@ -1,0 +1,62 @@
+.wordle-board-page {
+    min-height: 100vh;
+    background-color: #e6f4ff;
+    padding: 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;      /* Horizontal centering */
+}
+
+.wordle-board-page h1{
+    text-align: center;
+}
+
+.wordle-board-container{
+    width: 100%;
+
+    background-color: white;
+    border-radius: 25px;
+
+    padding: 40px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+
+    box-shadow: 0 8px 30px rgba(100, 160, 200, 0.12);
+}
+
+.wordle-board-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Changing cols to inline for dynamic columns */
+.wordle-row {
+    display: grid;
+    /* grid-template-columns: repeat(5, 1fr); */
+    gap: 8px;
+}
+
+.letter-box {
+    width: 50px;
+    height: 50px;
+
+    border: 2px solid #d3d6da;
+    border-radius: 5px;
+
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.letter-box:disabled {
+    background-color: #f0f0f0;
+    cursor: not-allowed;
+}

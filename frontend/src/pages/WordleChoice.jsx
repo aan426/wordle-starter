@@ -31,7 +31,7 @@ function WordleChoice() {
       const data = await result.json();
       setTargetWord(data.message);
 
-      navigate('/wordle/board');
+      navigate('/wordle/board', { state: { userInput } }); // send userInput to next page
 
     } catch (error) {
       console.error(error);

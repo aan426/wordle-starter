@@ -64,6 +64,13 @@
   margin-top: 20px;
 }
 
+.begin-button.disabled {
+  background-color: grey;
+  color: white;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .begin-button,
 .back-button {
   display: block;

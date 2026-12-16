@@ -1,27 +1,41 @@
 import { useState } from 'react' //store info that changes over time
 import './WordleChoice.css'
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom"; //better for page navigation than link bc of async functions
 
 
 const API_URL = 'http://localhost:8000'
 
 function WordleChoice() {
-  // const [message, setMessage] = useState('')
-  // const [loading, setLoading] = useState(true)
   const [userInput, setUserInput] = useState('')
   const [targetWord, setTargetWord] = useState('')
+  const navigate = useNavigate();
 
+  // variable that disables begin button if input is invalid (not between 5 and 8)
+  const isValid = Number(userInput) >= 5 && Number(userInput) <= 8;
 
-  async function sendInput(){
-    const result = await fetch(`${API_URL}/api/wordle/board`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ userInput })
-    });
-    const data = await result.json();
-    setTargetWord(data.message);
+  async function sendInput() {
+    try {
+      const result = await fetch(`${API_URL}/api/wordle/board`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ userInput })
+      });
+
+      if (!result.ok) {
+        throw new Error('Failed to create Wordle board');
+      }
+
+      const data = await result.json();
+      setTargetWord(data.message);
+
+      navigate('/wordle/board');
+
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   return (
@@ -47,9 +61,15 @@ function WordleChoice() {
             Return
           </Link>
 
-          <button className="begin-button" onClick={sendInput}>
-            Begin
-          </button>
+          {isValid ? (
+            <button className="begin-button" onClick={sendInput}>
+              Begin
+            </button>
+          ) : (
+            <button className="begin-button disabled" disabled>
+              Begin
+            </button>
+          )}
 
         </div>
       </div>

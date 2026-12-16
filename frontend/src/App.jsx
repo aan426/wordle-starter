@@ -3,7 +3,7 @@ import './App.css';
 
 import Home from './pages/HomePage';
 import WordleChoice from './pages/WordleChoice';
-// import WordleBoard from './pages/WordleBoard';
+import WordleBoard from './pages/WordleBoard';
 
 function App() {
   return (
@@ -11,7 +11,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/wordle" element={<WordleChoice />} />
-        {/* <Route path="/wordle/board" element={<WordleBoard />} /> */}
+        <Route path="/wordle/board" element={<WordleBoard />} />
       </Routes>
     </BrowserRouter>
   );

@@ -6,6 +6,7 @@ import './WordleBoard.css'
 function WordleBoard() {
     const location = useLocation();
     const userInput = Number(location.state?.userInput || 5);
+    const boxSize = userInput <= 6 ? 75 : 60;
 
     const [board, setBoard] = useState(
         Array.from({length: userInput + 1}, () => Array(userInput).fill('')) //set board to be array with (n+1, n) sizing
@@ -20,7 +21,7 @@ function WordleBoard() {
                 className="wordle-board-container"
                 // dynamically change box size for user input
                 style={{
-                    width: `${Number(userInput) * 65}px`, //allows for dynamic width change of wordle box
+                    width: `${Number(userInput) * (userInput <= 6 ? 95 : 75)}px`, //allows for dynamic width change of wordle box
                 }}
             >
                 <div className="wordle-board-content">
@@ -40,6 +41,10 @@ function WordleBoard() {
                                     maxLength="1"
                                     value={letter}
                                     disabled={rowIndex !== currentRow}
+                                    style={{
+                                        width: `${boxSize}px`,
+                                        height: `${boxSize}px`
+                                    }}
                                 />
                             ))}
                         </div>

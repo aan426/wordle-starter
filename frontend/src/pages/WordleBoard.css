@@ -44,8 +44,9 @@
 }
 
 .letter-box {
-    width: 50px;
-    height: 50px;
+    /* Making box size bigger for smaller inputs, and vice versa */
+    /* width: 50px;
+    height: 50px; */
 
     border: 2px solid #d3d6da;
     border-radius: 5px;

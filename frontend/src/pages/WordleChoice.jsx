@@ -8,7 +8,6 @@ const API_URL = 'http://localhost:8000'
 
 function WordleChoice() {
   const [userInput, setUserInput] = useState('')
-  const [targetWord, setTargetWord] = useState('')
   const navigate = useNavigate();
 
   // variable that disables begin button if input is invalid (not between 5 and 8)
@@ -16,12 +15,12 @@ function WordleChoice() {
 
   async function sendInput() {
     try {
-      const result = await fetch(`${API_URL}/api/wordle/board`, {
+      const result = await fetch(`${API_URL}/api/wordle/target-word`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ userInput })
+        body: JSON.stringify({ userInput : Number(userInput) })
       });
 
       if (!result.ok) {
@@ -29,9 +28,16 @@ function WordleChoice() {
       }
 
       const data = await result.json();
-      setTargetWord(data.message);
+      // Save session state even if page refreshes
+      sessionStorage.setItem('gameId', data.game_id);
+      sessionStorage.setItem('userInput', userInput);
 
-      navigate('/wordle/board', { state: { userInput } }); // send userInput to next page
+      navigate('/wordle/board', { 
+        state: { 
+          userInput: Number(userInput), 
+          gameId: data.game_id 
+        } 
+      }); // send userInputLen and gameId to next page
 
     } catch (error) {
       console.error(error);
@@ -73,8 +79,6 @@ function WordleChoice() {
 
         </div>
       </div>
-
-       <p>{targetWord}</p>
     </div>
   )
 }

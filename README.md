@@ -49,10 +49,38 @@ In our version of Wordle, there are 2 key differences from the original:
 ### Assumptions
 - Rules:
   - Guesses can be plural, but not answers
-    - Using python inflex to determine plurality
   - Use 2 different sets of words for valid answer options vs valid guesses
     - Free Source for wordBank: https://github.com/dolph/dictionary/blob/master/enable1.txt
 
+- Problems:
+  - Where to get a valid list of answers and guesses for characters 5 - 8 in length
+    - Solution: 
+      - Free Source for wordBank: https://github.com/dolph/dictionary/blob/master/enable1.txt
+      - Script a filter for all words by length and plurality
+  - How to determine plurality
+    - Solution:
+      - Use python inflex library
+  - Set up the grid 
+    - Solution:
+      - useState() of a 2D array, limit the row using .map()
+      - gridTemplateColumns: 'repeat()' lets me create as many columns, of equal size
+  - How to automatically move from one box to the next/previous box
+    - Solution:
+      - Use useRef()
+        why:
+          - safer to use with React than DOM methods
+            - component encapsulation & reusability
+              - each reference is unique and you can render the components many times
+            - synchronizes with React Lifecycle
+              - will automatically reset ref.current to null is the element is deleted
+            - works with Reacts render engine
+              - focusing on a input, playing a video, scrolling 
+          - creates objects that store info between renders
+            - we can store each HTML reference between each input
+              --> each input causes a re-render because of useState, but we don't need to change anything visually when storing the html divs
+    - Losing game Id when page refreshes
+      - Solution:
+        - use sessionStorage, but it won't save information if the tab is exited (fine since we're not using an account)
 ---
 
 ## Getting Started

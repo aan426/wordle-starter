@@ -1,3 +1,18 @@
+
+// TODO, rec approach
+// Add on screen keyboard
+    // Build a keyboard using buttons in React
+    // Use a third-party keyboard library
+    // Use a hidden input field
+    // Create a reusable keyboard component with a callback
+// SessionStorage
+    // Save board, currentRow, and guessResults whenever they change.
+// Correct results
+    // Check the API's win indicator and display a win message.
+// Loss results
+    // Display a lose message with the target word
+// Add a timer
+
 import { useLocation } from 'react-router-dom'; //access to any state passed during navigation
 import { useState, useRef } from 'react'; //useRef allows for automatic cursor movement
 //useState --> rerend, useRef --> keep track of things without needing to rerender
@@ -12,13 +27,15 @@ function WordleBoard() {
     const gameId = location.state?.gameId || sessionStorage.getItem('gameId');
     const boxSize = userInput <= 6 ? 75 : 60;
 
+    //saves all word guesses
     const [board, setBoard] = useState(
         Array.from({length: userInput + 1}, () => Array(userInput).fill('')) //set board to be array with (n+1, n) sizing
     );
     const [currentRow, setCurrentRow] = useState(0); //Track the current row
     const inputRefs = useRef([]); //hold references to input boxes
-    const [guessResults, setGuessResults] = useState({});
+    const [guessResults, setGuessResults] = useState({}); //saves all results
     const [error, setError] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false); // to prevent users from submitting multiple times
 
 
     function handleLetterInput(rowIndex, colIndex, value) {
@@ -58,14 +75,22 @@ function WordleBoard() {
         }
     }
 
-    async function handleSubmitGuess(rowIndex, colIndex){
-        if(colIndex !== userInput - 1){
+    async function handleSubmitGuess(){
+        // Check that a submission isn't underway
+        if (isSubmitting || guessResults[currentRow]) {
+            return;
+        }
+
+        const guess = board[currentRow].join('');
+
+        // Check that the submission length is the full length
+        if(guess.length !== userInput){
             setError('Please fill in every box');
             return;
         }
-        setError('');
 
-        const guess = board[rowIndex].join('');
+        setError('');
+        setIsSubmitting(true);        
 
         try {
             const result = await fetch(`${API_URL}/api/wordle/guess`, {
@@ -80,22 +105,34 @@ function WordleBoard() {
             });
 
             const data = await result.json();
-
             
             console.log("Status:", result.status);
             console.log("Response:", data);
             console.log("Game ID:", gameId);
             console.log("Guess:", guess);
-            // if(!data.valid){
-            //     setError(data.message);
-            //     return;
-            // }
 
-            // console.log(data.result)
-            // setGuessResults(data.result);
+            if(!result.ok || !data.valid){
+                setError(data.message || 'Unable to submit guess');
+                return;
+            }
+
+            // setGuessResults(data.result); //this just replaces the current saved result
+            setGuessResults(prev => ({
+                ...prev, // now we save all past results
+                [currentRow]: data.result // with the current
+            }));
+            // setCurrentRow(rowIndex + 1); //moved to after animation is done
+        } catch (err){
+            console.error(err);
+            setError('Something went wrong. Please try again.');
+        } finally {
+            setIsSubmitting(false);
         }
-        catch{
-            console.error(error);
+    }
+
+    function handleRevealComplete(rowIndex){
+        if(currentRow === rowIndex && guessResults[rowIndex]){
+            setCurrentRow(prev => prev + 1); //ensure we are advancing to the next row correctly
         }
     }
 
@@ -124,14 +161,22 @@ function WordleBoard() {
                                     ref={(element) => { //ref= says to save this HTML element (<input>) 
                                         inputRefs.current[rowIndex * userInput + colIndex] = element; //storing the reference of the input html into inputRefs
                                     }}
-                                    className="letter-box"
+                                    // className="letter-box"
+                                    className={`letter-box ${
+                                        guessResults[rowIndex]
+                                            ? `result-${guessResults[rowIndex][colIndex]}` //adding a number to the end of the class name once a result has been submitted
+                                            : ''
+                                    } ${
+                                        guessResults[rowIndex] ? 'flipping' : '' // animation targets .letter-box.flipping
+                                    }`}
                                     type="text"
                                     maxLength="1"
                                     value={letter}
-                                    disabled={rowIndex !== currentRow}
+                                    disabled={rowIndex !== currentRow || Boolean(guessResults[rowIndex])}
                                     style={{
                                         width: `${boxSize}px`,
-                                        height: `${boxSize}px`
+                                        height: `${boxSize}px`,
+                                        animationDelay: `${colIndex * 300}ms` //for flipping delay
                                     }}
 
                                     onChange={(e) => 
@@ -143,7 +188,12 @@ function WordleBoard() {
                                             handleBackspace(rowIndex, colIndex);
                                         }
                                         if (e.key === 'Enter') {
-                                            handleSubmitGuess(rowIndex, colIndex);
+                                            handleSubmitGuess();
+                                        }
+                                    }}
+                                    onAnimationEnd={() => {
+                                        if (currentRow === rowIndex && guessResults[rowIndex] && colIndex === userInput - 1) {
+                                            handleRevealComplete(rowIndex);
                                         }
                                     }}
                                 />

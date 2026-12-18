@@ -66,3 +66,39 @@
     background-color: #f0f0f0;
     cursor: not-allowed;
 }
+
+/* since we disable past results, we need to attach the results to disabled  */
+.letter-box:disabled.result-0 {
+    background-color: gray;
+    color: black;
+}
+
+.letter-box:disabled.result-1 {
+    background-color: gold;
+    color: black;
+}
+
+.letter-box:disabled.result-2 {
+    background-color: green;
+    color: black;
+}
+
+/* keyframes defs an animation */
+@keyframes flipReveal {
+    0% {
+        transform: rotateX(0deg);
+    }
+
+    50% {
+        transform: rotateX(90deg);
+        /* background-color: white; */
+    }
+
+    100% {
+        transform: rotateX(0deg);
+    }
+}
+
+.letter-box.flipping {
+    animation: flipReveal 600ms ease forwards;
+}

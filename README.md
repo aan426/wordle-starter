@@ -81,6 +81,9 @@ In our version of Wordle, there are 2 key differences from the original:
     - Losing game Id when page refreshes
       - Solution:
         - use sessionStorage, but it won't save information if the tab is exited (fine since we're not using an account)
+    - Changing tile color with animation
+      - Solution:
+        - use React instead of DOM manipulation for better consistency, persistence, and maintanence
 ---
 
 ## Getting Started

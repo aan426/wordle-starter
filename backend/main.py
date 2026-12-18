@@ -32,7 +32,7 @@ class WordleGame:
         self.guess_bank = set()
         self.freq_map = {}
 
-    # think about caching
+    # Todo: think about caching
     def initialize_board(self):
         with open(f"wordBank/AnswerBank/{self.target_len}LetterWordAnswers.txt", "r") as ans_file:
             answer_bank = [word.strip().upper() for word in ans_file]

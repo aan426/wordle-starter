@@ -83,7 +83,10 @@ In our version of Wordle, there are 2 key differences from the original:
         - use sessionStorage, but it won't save information if the tab is exited (fine since we're not using an account)
     - Changing tile color with animation
       - Solution:
-        - use React instead of DOM manipulation for better consistency, persistence, and maintanence
+        - use React with css animation instead of DOM manipulation for better consistency, persistence, and maintanence
+    - Auto scroll to next line
+      - Solution:
+        - useEffect allows a rerender to complete before performing an operation based on a useState variable change
 ---
 
 ## Getting Started

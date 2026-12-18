@@ -14,9 +14,9 @@
 // Add a timer
 
 import { useLocation } from 'react-router-dom'; //access to any state passed during navigation
-import { useState, useRef } from 'react'; //useRef allows for automatic cursor movement
+import { useState, useRef, useEffect } from 'react'; //useRef allows for automatic cursor movement
 //useState --> rerend, useRef --> keep track of things without needing to rerender
-
+//useEffect perform this operation once you've updated/rerendered the component (ex: called a set useState)
 import './WordleBoard.css'
 const API_URL = 'http://localhost:8000'
 
@@ -135,6 +135,13 @@ function WordleBoard() {
             setCurrentRow(prev => prev + 1); //ensure we are advancing to the next row correctly
         }
     }
+
+    // This triggers after currentRow gets updated
+    useEffect(() => { //runs after setCurrentRow rerender is complete
+        if (currentRow <= userInput) {
+            inputRefs.current[currentRow * userInput]?.focus();
+        }
+    }, [currentRow]); // says which variable update triggers the operation 
 
     return (
         <div className="wordle-board-page">

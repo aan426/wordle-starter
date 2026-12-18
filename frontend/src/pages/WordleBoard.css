@@ -69,7 +69,7 @@
 
 /* since we disable past results, we need to attach the results to disabled  */
 .letter-box:disabled.result-0 {
-    background-color: gray;
+    background-color: rgb(173, 173, 173);
     color: black;
 }
 

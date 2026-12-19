@@ -7,9 +7,9 @@
 // SessionStorage
     // Save board, currentRow, and guessResults whenever they change.
 // Correct results
-    // Check the API's win indicator and display a win message.
+    // Check the API's win indicator and display a win message: done
 // Loss results
-    // Display a lose message with the target word
+    // Display a lose message: done with the target word: need
 // Add a timer
 
 import { useLocation, useNavigate } from 'react-router-dom'; //access to any state passed during navigation
@@ -20,6 +20,7 @@ import './WordleBoard.css';
 import WordleRow from './components/WordleRow.jsx';
 import useWordleGame from './hooks/useWordleGame.jsx';
 import EndScreen from '../end-screen/EndScreen.jsx';
+import WordleKeyboard from './components/WordleKeyBoard.jsx';
 const API_URL = 'http://localhost:8000'
 
 
@@ -80,6 +81,17 @@ function WordleBoard() {
                         />
                     ))}
                 </div>
+                <WordleKeyboard 
+                    onLetterInput={handleLetterInput}
+                    onBackspace={handleBackspace}
+                    onSubmitGuess={handleSubmitGuess}
+                    currentRow={currentRow}
+                    userInput={userInput}
+                    board={board}
+                    isSubmitting={isSubmitting}
+                    isRowSubmitted={!!guessResults[currentRow]}
+                    inputRefs={inputRefs}
+                />
             </div>
             {showEndScreen && (
                 <EndScreen winStatus={winStatus} />

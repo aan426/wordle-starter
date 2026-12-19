@@ -87,6 +87,10 @@ In our version of Wordle, there are 2 key differences from the original:
     - Auto scroll to next line
       - Solution:
         - useEffect allows a rerender to complete before performing an operation based on a useState variable change
+    - Add on screen keyboard
+      - Solution:
+        - using HTML and CSS over prebuilt keyboards
+          - better control over design and abilities
 ---
 
 ## Getting Started

@@ -17,7 +17,7 @@ import { useState, useRef, useEffect } from 'react'; //useRef allows for automat
 //useState --> rerend, useRef --> keep track of things without needing to rerender
 //useEffect perform this operation once you've updated/rerendered the component (ex: called a set useState)
 import './WordleBoard.css'
-import LetterBox from './components/LetterBox.jsx'
+import WordleRow from './components/WordleRow.jsx'
 const API_URL = 'http://localhost:8000'
 
 
@@ -154,77 +154,91 @@ function WordleBoard() {
             >
                 <div className="wordle-board-content">
                     {board.map((row, rowIndex) => ( //dynamically creates n+1 divs (1 for each row)
-                        <div 
-                            className="wordle-row" 
+                        <WordleRow 
                             key={rowIndex}
-                            style={{
-                                gridTemplateColumns: `repeat(${userInput}, 1fr)` //dynamic col display -> ex: repeat(6, 1fr) means 6 equally sized columns
-                            }}
-                        >
-                            {row.map((letter, colIndex) => ( //loops through each row -> sets each box in the row as an input
-                                // <input
-                                //     key={colIndex}
-                                //     ref={(element) => { //ref= says to save this HTML element (<input>) 
-                                //         inputRefs.current[rowIndex * userInput + colIndex] = element; //storing the reference of the input html into inputRefs
-                                //     }}
-                                //     // className="letter-box"
-                                //     className={`letter-box ${
-                                //         guessResults[rowIndex]
-                                //             ? `result-${guessResults[rowIndex][colIndex]}` //adding a number to the end of the class name once a result has been submitted
-                                //             : ''
-                                //     } ${
-                                //         guessResults[rowIndex] ? 'flipping' : '' // animation targets .letter-box.flipping
-                                //     }`}
-                                //     type="text"
-                                //     maxLength="1"
-                                //     value={letter}
-                                //     disabled={rowIndex !== currentRow || Boolean(guessResults[rowIndex])}
-                                //     style={{
-                                //         width: `${boxSize}px`,
-                                //         height: `${boxSize}px`,
-                                //         animationDelay: `${colIndex * 300}ms` //for flipping delay
-                                //     }}
+                            rowLetters={row}
+                            rowIndex={rowIndex}
+                            currentRow={currentRow}
+                            currRowGuessResults={guessResults[rowIndex]}
+                            boxSize={boxSize}
+                            userInput={userInput}
+                            inputRefs={inputRefs}
+                            onLetterInput={handleLetterInput}
+                            onBackspace={handleBackspace}
+                            onSubmitGuess={handleSubmitGuess}
+                            onRevealComplete={handleRevealComplete}
+                        />
+                        // <div 
+                        //     className="wordle-row" 
+                        //     key={rowIndex}
+                        //     style={{
+                        //         gridTemplateColumns: `repeat(${userInput}, 1fr)` //dynamic col display -> ex: repeat(6, 1fr) means 6 equally sized columns
+                        //     }}
+                        // >
+                        //     {row.map((letter, colIndex) => ( //loops through each row -> sets each box in the row as an input
+                        //         // <input
+                        //         //     key={colIndex}
+                        //         //     ref={(element) => { //ref= says to save this HTML element (<input>) 
+                        //         //         inputRefs.current[rowIndex * userInput + colIndex] = element; //storing the reference of the input html into inputRefs
+                        //         //     }}
+                        //         //     // className="letter-box"
+                        //         //     className={`letter-box ${
+                        //         //         guessResults[rowIndex]
+                        //         //             ? `result-${guessResults[rowIndex][colIndex]}` //adding a number to the end of the class name once a result has been submitted
+                        //         //             : ''
+                        //         //     } ${
+                        //         //         guessResults[rowIndex] ? 'flipping' : '' // animation targets .letter-box.flipping
+                        //         //     }`}
+                        //         //     type="text"
+                        //         //     maxLength="1"
+                        //         //     value={letter}
+                        //         //     disabled={rowIndex !== currentRow || Boolean(guessResults[rowIndex])}
+                        //         //     style={{
+                        //         //         width: `${boxSize}px`,
+                        //         //         height: `${boxSize}px`,
+                        //         //         animationDelay: `${colIndex * 300}ms` //for flipping delay
+                        //         //     }}
 
-                                //     onChange={(e) => 
-                                //         handleLetterInput(rowIndex, colIndex, e.target.value)
-                                //     }
+                        //         //     onChange={(e) => 
+                        //         //         handleLetterInput(rowIndex, colIndex, e.target.value)
+                        //         //     }
 
-                                //     onKeyDown={(e) => {
-                                //         if (e.key === 'Backspace') {
-                                //             handleBackspace(rowIndex, colIndex);
-                                //         }
-                                //         if (e.key === 'Enter') {
-                                //             handleSubmitGuess();
-                                //         }
-                                //     }}
-                                //     onAnimationEnd={() => {
-                                //         if (currentRow === rowIndex && guessResults[rowIndex] && colIndex === userInput - 1) {
-                                //             handleRevealComplete(rowIndex);
-                                //         }
-                                //     }}
-                                // />
-                                <LetterBox //pass over only necessary info
-                                    key={colIndex}
-                                    letter={letter}
-                                    rowIndex={rowIndex}
-                                    colIndex={colIndex}
-                                    isActive={
-                                        rowIndex === currentRow &&
-                                        !guessResults[rowIndex]
-                                    }
-                                    result={guessResults[rowIndex]?.[colIndex]}
-                                    boxSize={boxSize}
-                                    isLast={colIndex === userInput - 1}
-                                    inputRef={(element) => {
-                                        inputRefs.current[rowIndex * userInput + colIndex] = element;
-                                    }}
-                                    onLetterInput={handleLetterInput}
-                                    onBackspace={handleBackspace}
-                                    onSubmitGuess={handleSubmitGuess}
-                                    onRevealComplete={handleRevealComplete}
-                                />
-                            ))}
-                        </div>
+                        //         //     onKeyDown={(e) => {
+                        //         //         if (e.key === 'Backspace') {
+                        //         //             handleBackspace(rowIndex, colIndex);
+                        //         //         }
+                        //         //         if (e.key === 'Enter') {
+                        //         //             handleSubmitGuess();
+                        //         //         }
+                        //         //     }}
+                        //         //     onAnimationEnd={() => {
+                        //         //         if (currentRow === rowIndex && guessResults[rowIndex] && colIndex === userInput - 1) {
+                        //         //             handleRevealComplete(rowIndex);
+                        //         //         }
+                        //         //     }}
+                        //         // />
+                        //         <LetterBox //pass over only necessary info
+                        //             key={colIndex}
+                        //             letter={letter}
+                        //             rowIndex={rowIndex}
+                        //             colIndex={colIndex}
+                        //             isActive={
+                        //                 rowIndex === currentRow &&
+                        //                 !guessResults[rowIndex]
+                        //             }
+                        //             result={guessResults[rowIndex]?.[colIndex]}
+                        //             boxSize={boxSize}
+                        //             isLast={colIndex === userInput - 1}
+                        //             inputRef={(element) => {
+                        //                 inputRefs.current[rowIndex * userInput + colIndex] = element;
+                        //             }}
+                        //             onLetterInput={handleLetterInput}
+                        //             onBackspace={handleBackspace}
+                        //             onSubmitGuess={handleSubmitGuess}
+                        //             onRevealComplete={handleRevealComplete}
+                        //         />
+                        //     ))}
+                        // </div>
                     ))}
                 </div>
             </div>

@@ -16,7 +16,7 @@
 
 .welcome-box {
   width: 100%;
-  max-width: 450px;
+  max-width: 800px;
   min-height: 350px;
 
   background-color: white;
@@ -45,7 +45,7 @@
 
 .welcome-content p {
   color: #829eb5;
-  font-size: 16px;
+  font-size: 20px;
   line-height: 1.6;
 }
 

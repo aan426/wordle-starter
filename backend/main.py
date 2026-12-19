@@ -96,3 +96,13 @@ def verify_guess(guessRequest: WordleGuess):
             freq_map_copy[char] -= 1
 
     return {"valid" : True, "result" : result, "win_status" : user_guess == target_word}
+
+@app.get("/api/wordle/target-word/{game_id}")
+def get_target_word(game_id: str):
+    game = all_games.get(game_id)
+    if game is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Game not found"
+        )
+    return {"target_word" : game.get_target_word()}

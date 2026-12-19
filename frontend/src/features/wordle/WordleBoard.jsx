@@ -95,7 +95,10 @@ function WordleBoard() {
                 />
             </div>
             {showEndScreen && (
-                <EndScreen winStatus={winStatus} />
+                <EndScreen 
+                    winStatus={winStatus} 
+                    gameId={gameId}
+                />
             )}
         </div>
     );

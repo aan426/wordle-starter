@@ -1,3 +1,5 @@
+# Todo: track users with userID and their scores
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -31,6 +33,8 @@ class WordleGame:
         self.target_word = None
         self.guess_bank = set()
         self.freq_map = {}
+        self.is_finished = False
+        self.guesses_used = 0
 
     # Todo: think about caching
     def initialize_board(self):
@@ -49,6 +53,18 @@ class WordleGame:
 
     def get_target_word(self):
         return self.target_word
+
+    def get_is_finished(self):
+        return self.is_finished
+
+    def set_is_finished(self, is_finished: bool):
+        self.is_finished = is_finished
+
+    def get_guesses_used(self):
+        return self.guesses_used
+    
+    def incr_guesses_used(self):
+        self.guesses_used += 1
     
 # Data Storage of all games
 all_games: dict[str, WordleGame] = {}
@@ -56,6 +72,11 @@ all_games: dict[str, WordleGame] = {}
 @app.post("/api/wordle/target-word")
 def create_wordle_board(request: WordleRequest):
     word_len = request.userInput
+    if word_len < 5 or word_len > 8:
+        raise HTTPException(
+            status_code=400,
+            detail="Guess must be exactly 5-8 letters long"
+        )
     game = WordleGame(word_len)
     game.initialize_board()
     print(game.target_word)
@@ -66,6 +87,7 @@ def create_wordle_board(request: WordleRequest):
 
 @app.post("/api/wordle/guess")
 def verify_guess(guessRequest: WordleGuess):
+    
     user_guess = guessRequest.guess.upper()
     game_id = guessRequest.game_id
 
@@ -76,9 +98,15 @@ def verify_guess(guessRequest: WordleGuess):
             status_code=404,
             detail="Game not found"
         )
+    if game.is_finished:
+        raise HTTPException(
+            status_code=403,
+            detail="Game already completed"
+        )
+    
     if user_guess not in game.guess_bank:
         return {"valid": False}
-
+    
     target_word = game.get_target_word()
     freq_map_copy = game.freq_map.copy()
 
@@ -95,6 +123,11 @@ def verify_guess(guessRequest: WordleGuess):
             result[index] = 1
             freq_map_copy[char] -= 1
 
+    game.incr_guesses_used()
+
+    if user_guess == target_word or game.get_guesses_used() >= game.target_len + 1:
+        game.set_is_finished(True)
+
     return {"valid" : True, "result" : result, "win_status" : user_guess == target_word}
 
 @app.get("/api/wordle/target-word/{game_id}")
@@ -104,5 +137,10 @@ def get_target_word(game_id: str):
         raise HTTPException(
             status_code=404,
             detail="Game not found"
+        )
+    if not game.is_finished:
+        raise HTTPException(
+            status_code=403,
+            detail="Game not completed"
         )
     return {"target_word" : game.get_target_word()}

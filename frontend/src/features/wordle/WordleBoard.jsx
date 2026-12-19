@@ -1,10 +1,7 @@
 // TODO:
-// Display errors:
-    // if the word is invalid
-// SessionStorage (save in backend, or cache?)
-    // Save board, currentRow, and guessResults whenever they change.
 // Add a timer
 // Add a score board
+// Add user id
 
 import { useLocation } from 'react-router-dom'; //access to any state passed during navigation
 import { useRef, useEffect } from 'react'; //useRef allows for automatic cursor movement
@@ -45,7 +42,7 @@ function WordleBoard() {
         if (!isRestoring && currentRow <= userInput && !showEndScreen) {
             inputRefs.current[currentRow * userInput]?.focus();
         }
-    }, [currentRow]); // says which variable update triggers the operation
+    }, [currentRow, isRestoring, showEndScreen]); // says which variable update triggers the operation
 
     // Validate game information
     if (!gameId || !userInput) {

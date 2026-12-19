@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'; //useRef allows for automatic cursor movement
 // import EndScreen from './EndScreen';
 
-const API_URL = 'http://localhost:8000'
+import { API_URL } from '../../../config'; //now from config file
 
 // Storing Game Logic
 function useWordleGame(userInput, gameId, inputRefs) {
@@ -93,7 +93,7 @@ function useWordleGame(userInput, gameId, inputRefs) {
             console.log("Guess:", guess);
 
             if(!result.ok || !data.valid){
-                setError(data.message || data.detail || 'Failed to submit guess');
+                setError(data.message || data.detail || 'Invalid Guess');
                 
                 return;
             }

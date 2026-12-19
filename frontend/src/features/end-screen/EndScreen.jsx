@@ -1,14 +1,13 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from 'react';
-
 import './EndScreen.css';
 
-const API_URL = 'http://localhost:8000'
+import { API_URL } from '../../config'; //now from config file
 
 function EndScreen({ winStatus, gameId }) {
     const [targetWord, setTargetWord] = useState('');
     const [isDeleting, setIsDeleting] = useState(false);
-
+    const [error, setError] = useState('');
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -61,13 +60,21 @@ function EndScreen({ winStatus, gameId }) {
 
         } catch (error) {
             console.error(error);
+            setError(error.message || 'Something went wrong. Please try again');
+            
+        } finally {
+            setIsDeleting(false);
         }
     }
 
     return (
         <div className="end-screen-overlay">
             <div className="end-screen-modal">
-
+                {error && (
+                    <p className="error-message">
+                        {error}
+                    </p>
+                )}
                 {winStatus ? (
                     <h1 className="winner">You Win! 🎉</h1>
                 ) : (

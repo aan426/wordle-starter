@@ -3,8 +3,7 @@ import './WordleChoice.css'
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom"; //better for page navigation than link bc of async functions
 
-
-const API_URL = 'http://localhost:8000'
+import { API_URL } from '../../config'; //now from config file
 
 function WordleChoice() {
   const [userInput, setUserInput] = useState('')
@@ -24,11 +23,12 @@ function WordleChoice() {
         body: JSON.stringify({ userInput : Number(userInput) })
       });
 
+      const data = await result.json();
+
       if (!result.ok) {
         setError(data.detail || data.message || 'Failed to create Wordle board.');
       }
 
-      const data = await result.json();
       // Save session state even if page refreshes
       sessionStorage.setItem('gameId', data.game_id);
       sessionStorage.setItem('userInput', userInput);

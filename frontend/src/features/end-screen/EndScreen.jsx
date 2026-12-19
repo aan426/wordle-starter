@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from 'react';
 
 import './EndScreen.css';
@@ -7,19 +7,24 @@ const API_URL = 'http://localhost:8000'
 
 function EndScreen({ winStatus, gameId }) {
     const [targetWord, setTargetWord] = useState('');
-    console.log("EndScreen gameId:", gameId); 
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    const navigate = useNavigate();
+
     useEffect(() => {
         async function fetchTargetWord() {
             try {
                 const response = await fetch(
                     `${API_URL}/api/wordle/target-word/${gameId}`
                 );
-
+                
+                const data = await response.json();
+                
                 if (!response.ok) {
                     throw new Error('Unable to retrieve target word');
                 }
 
-                const data = await response.json();
+                
                 setTargetWord(data.target_word);
 
             } catch (error) {
@@ -27,8 +32,37 @@ function EndScreen({ winStatus, gameId }) {
             }
         }
 
-        fetchTargetWord();
+        if (gameId) {
+            fetchTargetWord();
+        }
     }, [gameId]);
+
+    async function deleteGame(destination) {
+        if (isDeleting) return;
+        setIsDeleting(true);
+
+        try {
+            const response = await fetch(
+                `${API_URL}/api/wordle/game/${gameId}`,
+                {
+                    method: 'DELETE'
+                }
+            );
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || 'Unable to retrieve target word');
+            }
+
+            sessionStorage.removeItem('gameId');
+            sessionStorage.removeItem('userInput');
+
+            navigate(destination);
+
+        } catch (error) {
+            console.error(error);
+        }
+    }
 
     return (
         <div className="end-screen-overlay">
@@ -45,13 +79,21 @@ function EndScreen({ winStatus, gameId }) {
 
                 <div className="buttons">
                     {/* probably change to button with onClick to delete user */}
-                    <Link to="/" className='back-button'> 
-                        exit
-                    </Link>
+                    <button
+                        className="back-button"
+                        onClick={() => deleteGame('/')}
+                        disabled={isDeleting}
+                    >
+                        Exit
+                    </button>
                     {/* probably change to button with onClick to re-use userId */}
-                    <Link to="/wordle" className='back-button'>
-                        again
-                    </Link>
+                    <button
+                        className="back-button"
+                        onClick={() => deleteGame('/wordle')}
+                        disabled={isDeleting}
+                    >
+                        Again
+                    </button>
                 </div>
             </div>
             

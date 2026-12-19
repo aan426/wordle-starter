@@ -1,4 +1,4 @@
-import { useState } from 'react'; //useRef allows for automatic cursor movement
+import { useState, useEffect } from 'react'; //useRef allows for automatic cursor movement
 // import EndScreen from './EndScreen';
 
 const API_URL = 'http://localhost:8000'
@@ -15,6 +15,10 @@ function useWordleGame(userInput, gameId, inputRefs) {
     const [isSubmitting, setIsSubmitting] = useState(false); // to prevent users from submitting multiple times
     const [showEndScreen, setShowEndScreen] = useState(false);
     const [winStatus, setWinStatus] = useState(null);
+
+    // Storing info to/from backend
+    const [isRestoring, setIsRestoring] = useState(true);
+    const [restoreError, setRestoreError] = useState('');
 
     function handleLetterInput(rowIndex, colIndex, value) {
         //limit to adding letters only
@@ -54,7 +58,7 @@ function useWordleGame(userInput, gameId, inputRefs) {
 
     async function handleSubmitGuess(){
         // Check that a submission isn't underway
-        if (isSubmitting || guessResults[currentRow]) {
+        if (isRestoring || isSubmitting || guessResults[currentRow]) {
             return;
         }
 
@@ -71,7 +75,7 @@ function useWordleGame(userInput, gameId, inputRefs) {
 
         try {
             const result = await fetch(`${API_URL}/api/wordle/guess`, {
-                method: 'Post',
+                method: 'POST',
                 headers: {
                     'Content-Type':'application/json'
                 },
@@ -89,7 +93,8 @@ function useWordleGame(userInput, gameId, inputRefs) {
             console.log("Guess:", guess);
 
             if(!result.ok || !data.valid){
-                setError(data.message || 'Invalid word');
+                setError(data.message || data.detail || 'Failed to submit guess');
+                
                 return;
             }
 
@@ -102,7 +107,7 @@ function useWordleGame(userInput, gameId, inputRefs) {
             setWinStatus(data.win_status);
         } catch (err){
             console.error(err);
-            setError('Something went wrong. Please try again.');
+            setError(err.message || 'Something went wrong. Please try again.');
         } finally {
             setIsSubmitting(false);
         }
@@ -129,11 +134,71 @@ function useWordleGame(userInput, gameId, inputRefs) {
         setCurrentRow(prev => prev + 1); //ensure we are advancing to the next row correctly
     }
 
+    useEffect(() => {
+        async function restoreGame() {
+            try {
+                const response = await fetch(
+                    `${API_URL}/api/wordle/game/${gameId}`
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.detail || 'Unable to restore game'
+                    );
+                }
+
+                // Reconstruct empty board
+                const restoredBoard = Array.from(
+                    { length: userInput + 1 },
+                    () => Array(userInput).fill('')
+                );
+
+                // Reconstruct previous guesses and their results
+                const restoredResults = {};
+
+                data.guess_history.forEach((entry, index) => {
+                    restoredBoard[index] = entry.guess.split('');
+                    restoredResults[index] = entry.result;
+                });
+
+                setBoard(restoredBoard);
+                setGuessResults(restoredResults);
+
+                // Restore the next available row
+                setCurrentRow(
+                    Math.min(data.guesses_used, userInput)
+                );
+
+                // Restore game completion status
+                setWinStatus(data.win_status);
+                setShowEndScreen(data.is_finished);
+
+            } catch (error) {
+                console.error('Game restoration error:', error);
+                setRestoreError(error.message);
+            } finally {
+                setIsRestoring(false);
+            }
+        }
+
+        if (!gameId || !userInput) {
+            setIsRestoring(false);
+            return;
+        }
+
+        restoreGame();
+
+    }, [gameId, userInput]);
+
     return {
         board, 
         currentRow,
         guessResults,
         error,
+        isRestoring,
+        restoreError,
         isSubmitting,
         showEndScreen,
         winStatus,

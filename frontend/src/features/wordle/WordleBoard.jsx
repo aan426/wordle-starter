@@ -7,7 +7,7 @@
 // Add a score board
 
 import { useLocation } from 'react-router-dom'; //access to any state passed during navigation
-import { useRef, useEffect, use } from 'react'; //useRef allows for automatic cursor movement
+import { useRef, useEffect } from 'react'; //useRef allows for automatic cursor movement
 //useState --> rerend, useRef --> keep track of things without needing to rerender
 //useEffect perform this operation once you've updated/rerendered the component (ex: called a set useState)
 import './WordleBoard.css';
@@ -15,8 +15,6 @@ import WordleRow from './components/WordleRow.jsx';
 import useWordleGame from './hooks/useWordleGame.jsx';
 import EndScreen from '../end-screen/EndScreen.jsx';
 import WordleKeyBoard from './components/WordleKeyBoard.jsx';
-const API_URL = 'http://localhost:8000'
-
 
 function WordleBoard() {
     const location = useLocation();
@@ -31,6 +29,8 @@ function WordleBoard() {
         currentRow,
         guessResults,
         error,
+        isRestoring,
+        restoreError,
         isSubmitting,
         showEndScreen,
         winStatus,
@@ -42,11 +42,43 @@ function WordleBoard() {
 
     // This triggers after currentRow gets updated
     useEffect(() => { //runs after setCurrentRow rerender is complete
-        if (currentRow <= userInput) {
+        if (!isRestoring && currentRow <= userInput && !showEndScreen) {
             inputRefs.current[currentRow * userInput]?.focus();
         }
     }, [currentRow]); // says which variable update triggers the operation
 
+    // Validate game information
+    if (!gameId || !userInput) {
+        return (
+            <div className="wordle-board-page">
+                <h1>No active game found</h1>
+                <p>Please start a new game.</p>
+            </div>
+        );
+    }
+
+    // Wait for backend restoration
+    if (isRestoring) {
+        return (
+            <div className="wordle-board-page">
+                <h1>Wordle Board</h1>
+                <p>Restoring your game...</p>
+            </div>
+        );
+    }
+
+    // Handle restoration errors
+    if (restoreError) {
+        return (
+            <div className="wordle-board-page">
+                <h1>Unable to restore game</h1>
+                <p className="error-message">
+                    {restoreError}
+                </p>
+            </div>
+        );
+    }
+    
     return (
         <div className="wordle-board-page">
             <h1>Wordle Board</h1>

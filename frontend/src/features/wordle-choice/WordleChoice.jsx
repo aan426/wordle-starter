@@ -9,13 +9,14 @@ const API_URL = 'http://localhost:8000'
 function WordleChoice() {
   const [userInput, setUserInput] = useState('')
   const navigate = useNavigate();
+  const [error, setError] = useState('');
 
   // variable that disables begin button if input is invalid (not between 5 and 8)
   const isValid = Number(userInput) >= 5 && Number(userInput) <= 8;
 
   async function sendInput() {
     try {
-      const result = await fetch(`${API_URL}/api/wordle/target-word`, {
+      const result = await fetch(`${API_URL}/api/wordle/game`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -24,7 +25,7 @@ function WordleChoice() {
       });
 
       if (!result.ok) {
-        throw new Error('Failed to create Wordle board');
+        setError(data.detail || data.message || 'Failed to create Wordle board.');
       }
 
       const data = await result.json();
@@ -48,6 +49,11 @@ function WordleChoice() {
     <div className="page-container">
       
       <div className="getting-started-box">
+        {error && (
+            <p className="error-message">
+                {error}
+            </p>
+        )}
         <div className="getting-started-content">
           <h1>Lets Get Started!</h1>
           <p>Select or Input a word length (5-8 letters):</p>

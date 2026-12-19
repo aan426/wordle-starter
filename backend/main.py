@@ -38,7 +38,9 @@ class WordleGame:
         self.guess_bank = set()
         self.freq_map = {}
         self.is_finished = False
+        self.win_status = False
         self.guesses_used = 0
+        self.guess_history = []
 
     # Todo: think about caching
     def initialize_board(self):
@@ -87,7 +89,8 @@ class WordleGame:
 # Data Storage of all games
 all_games: dict[str, WordleGame] = {}
 
-@app.post("/api/wordle/target-word")
+# Create a new game object
+@app.post("/api/wordle/game")
 def create_wordle_board(request: WordleRequest):
     word_len = request.userInput
     if word_len < 5 or word_len > 8:
@@ -103,6 +106,7 @@ def create_wordle_board(request: WordleRequest):
     all_games[game_id] = game
     return { "game_id": game_id }
 
+# Verify a guess and update game state
 @app.post("/api/wordle/guess")
 def verify_guess(guessRequest: WordleGuess):
     
@@ -143,11 +147,43 @@ def verify_guess(guessRequest: WordleGuess):
 
     game.incr_guesses_used()
 
-    if user_guess == target_word or game.get_guesses_used() >= game.target_len + 1:
+    game.guess_history.append({
+        "guess": user_guess,
+        "result": result
+    })
+
+    if user_guess == target_word:
         game.set_is_finished(True)
+        game.win_status = True
 
-    return {"valid" : True, "result" : result, "win_status" : user_guess == target_word}
+    elif game.get_guesses_used() >= game.target_len + 1:
+        game.set_is_finished(True)
+        game.win_status = False
 
+    return {"valid" : True, "result" : result, "win_status" : game.win_status}
+
+# Get game state by game_id
+@app.get("/api/wordle/game/{game_id}")
+def get_game_state(game_id: str):
+
+    game = all_games.get(game_id)
+
+    if game is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Game not found"
+        )
+
+    return {
+        "game_id": game_id,
+        "target_len": game.target_len,
+        "guesses_used": game.guesses_used,
+        "guess_history": game.guess_history,
+        "is_finished": game.is_finished,
+        "win_status": game.win_status
+    }
+
+# Get target word by game_id
 @app.get("/api/wordle/target-word/{game_id}")
 def get_target_word(game_id: str):
     game = all_games.get(game_id)
@@ -162,3 +198,26 @@ def get_target_word(game_id: str):
             detail="Game not completed"
         )
     return {"target_word" : game.get_target_word()}
+
+# Delete game by game_id
+@app.delete("/api/wordle/game/{game_id}")
+def delete_game(game_id: str):
+    game = all_games.get(game_id)
+
+    if game is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Game not found"
+        )
+
+    if not game.is_finished:
+        raise HTTPException(
+            status_code=403,
+            detail="Game not completed"
+        )
+
+    del all_games[game_id]
+
+    return {
+        "message": "Game deleted successfully"
+    }

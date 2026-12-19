@@ -127,3 +127,16 @@
     text-align: center;
     min-width: 300px;
 }
+
+.error-message {
+    color: #e74c3c;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    margin-top: 15px;
+}
+
+/* prevent from click forwards */
+.letter-box.no-click {
+    pointer-events: none;
+}

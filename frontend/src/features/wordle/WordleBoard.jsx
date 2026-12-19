@@ -1,16 +1,10 @@
-// TODO, rec approach
-// Add on screen keyboard
-    // Build a keyboard using buttons in React
-    // Use a third-party keyboard library
-    // Use a hidden input field
-    // Create a reusable keyboard component with a callback
-// SessionStorage
+// TODO:
+// Display errors:
+    // if the word is invalid
+// SessionStorage (save in backend, or cache?)
     // Save board, currentRow, and guessResults whenever they change.
-// Correct results
-    // Check the API's win indicator and display a win message: done
-// Loss results
-    // Display a lose message: done with the target word: need
 // Add a timer
+// Add a score board
 
 import { useLocation, useNavigate } from 'react-router-dom'; //access to any state passed during navigation
 import { useState, useRef, useEffect, use } from 'react'; //useRef allows for automatic cursor movement
@@ -20,7 +14,7 @@ import './WordleBoard.css';
 import WordleRow from './components/WordleRow.jsx';
 import useWordleGame from './hooks/useWordleGame.jsx';
 import EndScreen from '../end-screen/EndScreen.jsx';
-import WordleKeyboard from './components/WordleKeyBoard.jsx';
+import WordleKeyBoard from './components/WordleKeyBoard.jsx';
 const API_URL = 'http://localhost:8000'
 
 
@@ -56,6 +50,11 @@ function WordleBoard() {
     return (
         <div className="wordle-board-page">
             <h1>Wordle Board</h1>
+            {error && (
+                <p className="error-message">
+                    {error}
+                </p>
+            )}
             <div 
                 className="wordle-board-container"
                 // dynamically change box size for user input
@@ -81,7 +80,7 @@ function WordleBoard() {
                         />
                     ))}
                 </div>
-                <WordleKeyboard 
+                <WordleKeyBoard 
                     onLetterInput={handleLetterInput}
                     onBackspace={handleBackspace}
                     onSubmitGuess={handleSubmitGuess}

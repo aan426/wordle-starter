@@ -22,6 +22,8 @@ function LetterBox({
                     : ''
             } ${
                 result !== undefined ? 'flipping' : ''
+            } ${
+                colIndex !== 0 ? 'no-click' : ''
             }`}
             type="text"
             maxLength="1"

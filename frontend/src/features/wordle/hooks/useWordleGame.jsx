@@ -89,7 +89,7 @@ function useWordleGame(userInput, gameId, inputRefs) {
             console.log("Guess:", guess);
 
             if(!result.ok || !data.valid){
-                setError(data.message || 'Unable to submit guess');
+                setError(data.message || 'Invalid word');
                 return;
             }
 

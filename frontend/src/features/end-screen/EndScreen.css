@@ -1,8 +1,8 @@
 .winner{
-    background-color: aquamarine;
+    color: rgb(75, 233, 180);
 }
 
-.lost h1{
+.lost{
     color: red;
 }
 .buttons {

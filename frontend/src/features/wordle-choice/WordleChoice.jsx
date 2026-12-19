@@ -56,9 +56,16 @@ function WordleChoice() {
             type="number"
             placeholder="Enter a number 5-8"
             value={userInput}
-            onChange={(e) => setUserInput(e.target.value)}
+            onChange={(e) => {
+                const value = e.target.value;
+                // ensure only whole numbers are input
+                if (value === '' || /^\d+$/.test(value)) {
+                    setUserInput(value);
+                }
+            }}
             min="5"
             max="8"
+            step="1"
           />
         </div>
 

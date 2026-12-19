@@ -1,7 +1,7 @@
 // Component to generate the on screen keyboard
 import './WordleKeyboard.css';
 
-function WordleKeyboard({
+function WordleKeyBoard({
     onLetterInput,
     onBackspace,
     onSubmitGuess,
@@ -104,4 +104,4 @@ function WordleKeyboard({
     );
 }
 
-export default WordleKeyboard;
+export default WordleKeyBoard;

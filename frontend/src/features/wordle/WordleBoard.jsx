@@ -6,8 +6,8 @@
 // Add a timer
 // Add a score board
 
-import { useLocation, useNavigate } from 'react-router-dom'; //access to any state passed during navigation
-import { useState, useRef, useEffect, use } from 'react'; //useRef allows for automatic cursor movement
+import { useLocation } from 'react-router-dom'; //access to any state passed during navigation
+import { useRef, useEffect, use } from 'react'; //useRef allows for automatic cursor movement
 //useState --> rerend, useRef --> keep track of things without needing to rerender
 //useEffect perform this operation once you've updated/rerendered the component (ex: called a set useState)
 import './WordleBoard.css';

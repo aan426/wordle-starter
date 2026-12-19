@@ -42,7 +42,7 @@ function WordleBoard() {
         if (!isRestoring && currentRow <= userInput && !showEndScreen) {
             inputRefs.current[currentRow * userInput]?.focus();
         }
-    }, [currentRow, isRestoring, showEndScreen]); // says which variable update triggers the operation
+    }, [currentRow, isRestoring, showEndScreen, userInput]); // says which variable update triggers the operation
 
     // Validate game information
     if (!gameId || !userInput) {

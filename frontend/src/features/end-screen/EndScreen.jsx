@@ -7,11 +7,16 @@ import { API_URL } from '../../config'; //now from config file
 function EndScreen({ winStatus, gameId }) {
     const [targetWord, setTargetWord] = useState('');
     const [isDeleting, setIsDeleting] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const navigate = useNavigate();
 
     useEffect(() => {
         async function fetchTargetWord() {
+            setIsLoading(true);
+            setError('');
+            setTargetWord('');
+
             try {
                 const response = await fetch(
                     `${API_URL}/api/wordle/target-word/${gameId}`
@@ -19,8 +24,8 @@ function EndScreen({ winStatus, gameId }) {
                 
                 const data = await response.json();
                 
-                if (!response.ok) {
-                    throw new Error('Unable to retrieve target word');
+                if (!response.ok || !data.target_word) {
+                    throw new Error(data.detail || 'Unable to retrieve target word');
                 }
 
                 
@@ -28,11 +33,17 @@ function EndScreen({ winStatus, gameId }) {
 
             } catch (error) {
                 console.error(error);
+                setError(error.message);
+            } finally {
+                setIsLoading(false);
             }
         }
 
         if (gameId) {
             fetchTargetWord();
+        } else {
+            setError('Game does not exist');
+            setIsLoading(false);
         }
     }, [gameId]);
 

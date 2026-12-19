@@ -27,6 +27,7 @@ function WordleChoice() {
 
       if (!result.ok) {
         setError(data.detail || data.message || 'Failed to create Wordle board.');
+        return;
       }
 
       // Save session state even if page refreshes
@@ -42,6 +43,7 @@ function WordleChoice() {
 
     } catch (error) {
       console.error(error);
+      setError(error.message || 'Unable to connect to the server');
     }
   }
 

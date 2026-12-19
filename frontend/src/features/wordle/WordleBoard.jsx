@@ -17,7 +17,7 @@ import { useState, useRef, useEffect } from 'react'; //useRef allows for automat
 //useState --> rerend, useRef --> keep track of things without needing to rerender
 //useEffect perform this operation once you've updated/rerendered the component (ex: called a set useState)
 import './WordleBoard.css'
-import LetterBox from './WordleBoardComponents/LetterBox.jsx'
+import LetterBox from './components/LetterBox.jsx'
 const API_URL = 'http://localhost:8000'
 
 

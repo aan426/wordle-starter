@@ -1,9 +1,9 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import './App.css';
 
-import Home from './pages/HomePage';
-import WordleChoice from './pages/WordleChoice';
-import WordleBoard from './pages/WordleBoard';
+import Home from './features/home/HomePage';
+import WordleChoice from './features/wordle-choice/WordleChoice';
+import WordleBoard from './features/wordle/WordleBoard';
 
 function App() {
   return (

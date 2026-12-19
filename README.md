@@ -129,7 +129,9 @@ The frontend will be available at `http://localhost:5173`.
 
 ### Backend
 
-The backend is a FastAPI application with CORS already configured for the frontend. Run it using Docker Compose:
+The backend is a FastAPI application with CORS already configured for the frontend. Before running backend, the backend relies on a set of generated word lists described below. 
+
+Run backend using Docker Compose:
 
 ```bash
 docker compose up --build
@@ -163,3 +165,39 @@ API documentation is automatically available at `http://localhost:8000/docs`.
 4. Build your UI in the `frontend/src/` directory
 5. The frontend is configured to make requests to `http://localhost:8000`
 
+## Word List Generator
+
+The project includes a Python script that generates Wordle guess and answer banks using the `enable1.txt` word list. The script separates plural words into guessBank but not answerBank.
+
+### Dependencies
+
+The generator requires the `inflect` Python library to identify plural nouns.
+
+Install all project dependencies using:
+
+```bash
+pip install -r requirements.txt
+```
+
+### Run script:
+```bash
+cd backend/wordBank
+python filterEnable1List.py
+```
+
+### File Structure
+```
+wordBank/
+├── filterEnable1List.py
+├── enable1.txt
+├── GuessBank/
+│   ├── 5LetterWordGuesses.txt
+│   ├── 6LetterWordGuesses.txt
+│   ├── 7LetterWordGuesses.txt
+│   └── 8LetterWordGuesses.txt
+└── AnswerBank/
+    ├── 5LetterWordAnswers.txt
+    ├── 6LetterWordAnswers.txt
+    ├── 7LetterWordAnswers.txt
+    └── 8LetterWordAnswers.txt
+```

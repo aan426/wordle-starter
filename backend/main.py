@@ -7,6 +7,10 @@ import random
 from pydantic import BaseModel
 from uuid import uuid4
 from collections import Counter
+from pathlib import Path
+
+# use base_dir to access files instead of relative paths
+BASE_DIR = Path(__file__).resolve().parent
 
 class WordleRequest(BaseModel):
     userInput: int # tells FastAPI to expect JSON { "userInput": 5 }, auto converts to int and validates it as an integer
@@ -38,14 +42,28 @@ class WordleGame:
 
     # Todo: think about caching
     def initialize_board(self):
-        with open(f"wordBank/AnswerBank/{self.target_len}LetterWordAnswers.txt", "r") as ans_file:
+        answer_file_path = BASE_DIR / "wordBank" / "AnswerBank" / f"{self.target_len}LetterWordAnswers.txt"
+        if not answer_file_path.exists():
+            raise FileNotFoundError(f"Answer bank not found: {answer_file_path}")
+        
+        with open(answer_file_path, "r") as ans_file:
             answer_bank = [word.strip().upper() for word in ans_file]
 
+        if not answer_bank:
+            raise ValueError("Answer bank is empty")
+    
         self.target_word = random.choice(answer_bank).upper()
 
-        with open(f"wordBank/GuessBank/{self.target_len}LetterWordGuesses.txt", "r") as guess_file:
+        guess_file_path = BASE_DIR / "wordBank" / "GuessBank" / f"{self.target_len}LetterWordGuesses.txt"
+        if not guess_file_path.exists():
+            raise FileNotFoundError(f"Guess bank not found: {guess_file_path}")
+        
+        with open(guess_file_path, "r") as guess_file:
             self.guess_bank = {word.strip().upper() for word in guess_file}
 
+        if not self.guess_bank:
+            raise ValueError("Answer bank is empty")
+        
         # incase target word isn't in guess word bank
         self.guess_bank.add(self.target_word)
 

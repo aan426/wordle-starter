@@ -58,6 +58,7 @@ def create_wordle_board(request: WordleRequest):
     word_len = request.userInput
     game = WordleGame(word_len)
     game.initialize_board()
+    print(game.target_word)
 
     game_id = str(uuid4())
     all_games[game_id] = game
@@ -94,4 +95,4 @@ def verify_guess(guessRequest: WordleGuess):
             result[index] = 1
             freq_map_copy[char] -= 1
 
-    return {"valid" : True, "result" : result}
+    return {"valid" : True, "result" : result, "win_status" : user_guess == target_word}

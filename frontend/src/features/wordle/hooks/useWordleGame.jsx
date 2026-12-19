@@ -98,7 +98,8 @@ function useWordleGame(userInput, gameId, inputRefs) {
                 ...prev, // now we save all past results
                 [currentRow]: data.result // with the current
             }));
-            // setCurrentRow(rowIndex + 1); //moved to after animation is done
+
+            setWinStatus(data.win_status);
         } catch (err){
             console.error(err);
             setError('Something went wrong. Please try again.');
@@ -112,16 +113,8 @@ function useWordleGame(userInput, gameId, inputRefs) {
             return;
         }
 
-        const currGuessResults = guessResults[currentRow]
-        if(!currGuessResults){
-            return;
-        }
-
-        const targetGuess = '2'.repeat(userInput);
-        const isWinner = currGuessResults.join('') === targetGuess;
-
-        if(isWinner){
-            setWinStatus(true);
+        if(winStatus){
+            // setWinStatus(true);
             setShowEndScreen(true);
             return;
         }

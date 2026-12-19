@@ -79,7 +79,7 @@
 }
 
 .letter-box:disabled.result-2 {
-    background-color: green;
+    background-color: rgb(19, 190, 19);
     color: black;
 }
 

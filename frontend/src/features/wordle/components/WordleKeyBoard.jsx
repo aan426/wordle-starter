@@ -10,7 +10,8 @@ function WordleKeyboard({
     board,
     isSubmitting,
     isRowSubmitted,
-    inputRefs
+    inputRefs,
+    guessResults
 }) {
     const keyboardRows = [
         ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
@@ -18,6 +19,7 @@ function WordleKeyboard({
         ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BACKSPACE']
     ];
     const isDisabled = isSubmitting || isRowSubmitted;
+    const letterStatuses = {};
 
     function handleKeyPress(key){
         if(isDisabled){
@@ -53,6 +55,22 @@ function WordleKeyboard({
         }
     }
 
+    guessResults && Object.entries(guessResults).forEach(
+    ([rowIndex, results]) => {
+        results.forEach((result, colIndex) => {
+            const letter = board[rowIndex][colIndex];
+
+            // Only replace a status if the new result is better
+            if (
+                letterStatuses[letter] === undefined ||
+                result > letterStatuses[letter]
+            ) {
+                letterStatuses[letter] = result;
+            }
+        });
+    }
+);
+
     return (
         <div className="wordle-keyboard">
             {keyboardRows.map((row, rowIndex) => (
@@ -63,6 +81,14 @@ function WordleKeyboard({
                             className={`keyboard-key ${
                                 key === 'ENTER' || key === 'BACKSPACE'
                                     ? 'keyboard-special-key'
+                                    : ''
+                            } ${
+                                letterStatuses[key] === 2
+                                    ? 'result-correct'
+                                    : letterStatuses[key] === 1
+                                    ? 'result-present'
+                                    : letterStatuses[key] === 0
+                                    ? 'result-absent'
                                     : ''
                             }`}
                             key={key}

@@ -33,3 +33,18 @@
 .keyboard-key:active {
     transform: scale(0.95);
 }
+
+.keyboard-key.result-correct {
+    background-color: rgb(19, 190, 19);
+    color: black;
+}
+
+.keyboard-key.result-present {
+    background-color: gold;
+    color: black;
+}
+
+.keyboard-key.result-absent {
+    background-color: rgb(173, 173, 173);
+    color: black;
+}

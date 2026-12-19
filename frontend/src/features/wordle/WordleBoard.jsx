@@ -91,6 +91,7 @@ function WordleBoard() {
                     isSubmitting={isSubmitting}
                     isRowSubmitted={!!guessResults[currentRow]}
                     inputRefs={inputRefs}
+                    guessResults={guessResults}
                 />
             </div>
             {showEndScreen && (

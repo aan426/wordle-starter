@@ -1,4 +1,6 @@
 import { useState } from 'react'; //useRef allows for automatic cursor movement
+// import EndScreen from './EndScreen';
+
 const API_URL = 'http://localhost:8000'
 
 // Storing Game Logic
@@ -11,7 +13,8 @@ function useWordleGame(userInput, gameId, inputRefs) {
     const [guessResults, setGuessResults] = useState({}); //saves all results
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false); // to prevent users from submitting multiple times
-
+    const [showEndScreen, setShowEndScreen] = useState(false);
+    const [winStatus, setWinStatus] = useState(null);
 
     function handleLetterInput(rowIndex, colIndex, value) {
         //limit to adding letters only
@@ -105,9 +108,32 @@ function useWordleGame(userInput, gameId, inputRefs) {
     }
 
     function handleRevealComplete(rowIndex){
-        if(currentRow === rowIndex && guessResults[rowIndex]){
-            setCurrentRow(prev => prev + 1); //ensure we are advancing to the next row correctly
+        if (currentRow !== rowIndex || !guessResults[rowIndex]) {
+            return;
         }
+
+        const currGuessResults = guessResults[currentRow]
+        if(!currGuessResults){
+            return;
+        }
+
+        const targetGuess = '2'.repeat(userInput);
+        const isWinner = currGuessResults.join('') === targetGuess;
+
+        if(isWinner){
+            setWinStatus(true);
+            setShowEndScreen(true);
+            return;
+        }
+
+        //No more guesses left
+        if(currentRow === userInput){
+            setWinStatus(false);
+            setShowEndScreen(true);
+            return;
+        }
+
+        setCurrentRow(prev => prev + 1); //ensure we are advancing to the next row correctly
     }
 
     return {
@@ -116,6 +142,8 @@ function useWordleGame(userInput, gameId, inputRefs) {
         guessResults,
         error,
         isSubmitting,
+        showEndScreen,
+        winStatus,
         handleLetterInput,
         handleBackspace,
         handleSubmitGuess,

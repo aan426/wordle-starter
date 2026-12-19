@@ -7,6 +7,7 @@ function LetterBox({
     result, //letter box only needs to know its own result
     boxSize,
     inputRef, //letter box only needs to know its own ref
+    isLast,
     onLetterInput,
     onBackspace,
     onSubmitGuess,
@@ -44,7 +45,7 @@ function LetterBox({
                 }
             }}
             onAnimationEnd={() => {
-                if (result !== undefined) {
+                if (result !== undefined && isLast) {
                     onRevealComplete(rowIndex);
                 }
             }}

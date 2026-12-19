@@ -20,7 +20,7 @@ guess_bank_dir.mkdir(parents=True, exist_ok=True)
 answer_bank_dir.mkdir(parents=True, exist_ok=True)
 
 # readFile = open("enable1.txt", "r") # would need to explicity close the file after reading it
-with open("enable1.txt", "r") as readFile: # automatically closes the file after reading it
+with open(input_file_path, "r") as readFile: # automatically closes the file after reading it
     with open(guess_bank_dir / "5LetterWordGuesses.txt", "w") as writeGuessFile5, \
         open(guess_bank_dir / "6LetterWordGuesses.txt", "w") as writeGuessFile6, \
         open(guess_bank_dir / "7LetterWordGuesses.txt", "w") as writeGuessFile7, \

@@ -176,12 +176,14 @@ The generator requires the `inflect` Python library to identify plural nouns.
 Install all project dependencies using:
 
 ```bash
+cd backend/
 pip install -r requirements.txt
 ```
 
 ### Run script:
+from backend
 ```bash
-cd backend/wordBank
+cd wordBank/
 python filterEnable1List.py
 ```
 

@@ -1,7 +1,7 @@
 import { useState } from 'react' //store info that changes over time
 import './WordleChoice.css'
 import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom"; //better for page navigation than link bc of async functions
+import { useNavigate, useLocation } from "react-router-dom"; //better for page navigation than link bc of async functions
 
 import { API_URL } from '../../config'; //now from config file
 
@@ -9,6 +9,8 @@ function WordleChoice() {
   const [userInput, setUserInput] = useState('')
   const navigate = useNavigate();
   const [error, setError] = useState('');
+  const location = useLocation();
+  const userId = location.state?.userId; //if empty, backend will handle it
 
   // variable that disables begin button if input is invalid (not between 5 and 8)
   const isValid = Number(userInput) >= 5 && Number(userInput) <= 8;
@@ -20,7 +22,7 @@ function WordleChoice() {
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ userInput : Number(userInput) })
+        body: JSON.stringify({ user_input : Number(userInput), user_id : userId })
       });
 
       const data = await result.json();
@@ -33,13 +35,14 @@ function WordleChoice() {
       // Save session state even if page refreshes
       sessionStorage.setItem('gameId', data.game_id);
       sessionStorage.setItem('userInput', userInput);
+      // sessionStorage.setItem('userId', data.user_id);
 
       navigate('/wordle/board', { 
         state: { 
-          userInput: Number(userInput), 
-          gameId: data.game_id 
+          gameId: data.game_id,
+          userInput: userInput
         } 
-      }); // send userInputLen and gameId to next page
+      }); // send gameId to next page
 
     } catch (error) {
       console.error(error);

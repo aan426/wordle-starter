@@ -13,10 +13,12 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 
 class WordleRequest(BaseModel):
-    userInput: int # tells FastAPI to expect JSON { "userInput": 5 }, auto converts to int and validates it as an integer
+    user_input: int # tells FastAPI to expect JSON { "user_input": 5 }, auto converts to int and validates it as an integer
+    user_id: str | None = None # Optional only for creating a new game
 
 class WordleGuess(BaseModel):
     game_id: str
+    user_id: str
     guess: str
 
 app = FastAPI()
@@ -32,7 +34,7 @@ app.add_middleware(
 
 # Class for storing target word and guess bank
 class WordleGame:
-    def __init__(self, target_len: int):
+    def __init__(self, target_len: int, user_id: str):
         self.target_len = target_len
         self.target_word = None
         self.guess_bank = set()
@@ -41,6 +43,7 @@ class WordleGame:
         self.win_status = False
         self.guesses_used = 0
         self.guess_history = []
+        self.user_id = user_id
 
     # Todo: think about caching
     def initialize_board(self):
@@ -85,26 +88,51 @@ class WordleGame:
     
     def incr_guesses_used(self):
         self.guesses_used += 1
-    
-# Data Storage of all games
+
+class User:
+    def __init__(self):
+        self.win_score = 0
+        self.total_games = 0
+
+    def get_win_score(self):
+        return self.win_score
+
+    def incr_win_score(self):
+        self.win_score += 1
+
+    def get_total_games(self):
+        return self.total_games
+
+    def incr_total_games(self):
+        self.total_games += 1
+
+# Data Storage of all games [game_id, Game obj]
 all_games: dict[str, WordleGame] = {}
+# Data Storage for all users [user_id, User obj]
+all_users: dict[str, User] = {}
 
 # Create a new game object
 @app.post("/api/wordle/game")
 def create_wordle_board(request: WordleRequest):
-    word_len = request.userInput
+    user_id = request.user_id
+
+    if not user_id:
+        user_id = str(uuid4())
+        all_users[user_id] = User()
+    
+    word_len = request.user_input
     if word_len < 5 or word_len > 8:
         raise HTTPException(
             status_code=400,
             detail="Guess must be exactly 5-8 letters long"
         )
-    game = WordleGame(word_len)
+    game = WordleGame(word_len, user_id)
     game.initialize_board()
     print(game.target_word)
 
     game_id = str(uuid4())
     all_games[game_id] = game
-    return { "game_id": game_id }
+    return { "game_id": game_id, "user_id": user_id }
 
 # Verify a guess and update game state
 @app.post("/api/wordle/guess")
@@ -112,7 +140,9 @@ def verify_guess(guessRequest: WordleGuess):
     
     user_guess = guessRequest.guess.upper()
     game_id = guessRequest.game_id
+    user_id = guessRequest.user_id
 
+    user = all_users.get(user_id)
     game = all_games.get(game_id)
 
     if game is None:
@@ -120,10 +150,20 @@ def verify_guess(guessRequest: WordleGuess):
             status_code=404,
             detail="Game not found"
         )
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
     if game.is_finished:
         raise HTTPException(
             status_code=403,
             detail="Game already completed"
+        )
+    if game.user_id != user_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid user"
         )
     
     if user_guess not in game.guess_bank:
@@ -155,10 +195,13 @@ def verify_guess(guessRequest: WordleGuess):
     if user_guess == target_word:
         game.set_is_finished(True)
         game.win_status = True
+        user.incr_win_score()
+        user.incr_total_games()
 
     elif game.get_guesses_used() >= game.target_len + 1:
         game.set_is_finished(True)
         game.win_status = False
+        user.incr_total_games()
 
     return {"valid" : True, "result" : result, "win_status" : game.win_status}
 
@@ -176,7 +219,8 @@ def get_game_state(game_id: str):
 
     return {
         "game_id": game_id,
-        "target_len": game.target_len,
+        "user_id": game.user_id,
+        "user_input": game.target_len,
         "guesses_used": game.guesses_used,
         "guess_history": game.guess_history,
         "is_finished": game.is_finished,
@@ -220,4 +264,17 @@ def delete_game(game_id: str):
 
     return {
         "message": "Game deleted successfully"
+    }
+
+# Create New User
+@app.post("/api/wordle/user")
+def create_user():
+    user_id = str(uuid4())
+
+    all_users[user_id] = User()
+
+    return {
+        "user_id": user_id,
+        "win_score": 0,
+        "total_games": 0
     }

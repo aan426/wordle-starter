@@ -15,13 +15,14 @@ import WordleKeyBoard from './components/WordleKeyBoard.jsx';
 
 function WordleBoard() {
     const location = useLocation();
-    const userInput = Number(location.state?.userInput || sessionStorage.getItem('userInput')); // if page refreshes, get info from sessionStorage
     const gameId = location.state?.gameId || sessionStorage.getItem('gameId');
-    const boxSize = userInput <= 6 ? 75 : 60;
+    const userInput = Number(location.state?.userInput || sessionStorage.getItem('userInput'));
     const inputRefs = useRef([]); //hold references to input boxes
+    const boxSize = userInput <= 6 ? 75 : 60;
 
     // Moved all game logic to useWordleGame.jsx, all useStates variables are now managed by it
     const {
+        userId,
         board, 
         currentRow,
         guessResults,
@@ -36,6 +37,7 @@ function WordleBoard() {
         handleSubmitGuess,
         handleRevealComplete
     } = useWordleGame(userInput, gameId, inputRefs);
+
 
     // This triggers after currentRow gets updated
     useEffect(() => { //runs after setCurrentRow rerender is complete

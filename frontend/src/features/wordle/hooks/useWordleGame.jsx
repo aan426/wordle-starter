@@ -5,20 +5,26 @@ import { API_URL } from '../../../config'; //now from config file
 
 // Storing Game Logic
 function useWordleGame(userInput, gameId, inputRefs) {
-    //saves all word guesses
+    // Get from backend
+    const[userId, setUserId] = useState('');
+
+    //Game board
     const [board, setBoard] = useState(
         Array.from({length: userInput + 1}, () => Array(userInput).fill('')) //set board to be array with (n+1, n) sizing
     );
     const [currentRow, setCurrentRow] = useState(0); //Track the current row
     const [guessResults, setGuessResults] = useState({}); //saves all results
+    
+    //Game status
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false); // to prevent users from submitting multiple times
     const [showEndScreen, setShowEndScreen] = useState(false);
     const [winStatus, setWinStatus] = useState(null);
 
-    // Storing info to/from backend
+    // Restoration status
     const [isRestoring, setIsRestoring] = useState(true);
     const [restoreError, setRestoreError] = useState('');
+
 
     function handleLetterInput(rowIndex, colIndex, value) {
         //limit to adding letters only
@@ -81,6 +87,7 @@ function useWordleGame(userInput, gameId, inputRefs) {
                 },
                 body: JSON.stringify({ 
                     game_id : gameId,
+                    user_id : userId,
                     guess : guess
                 })
             });
@@ -90,6 +97,7 @@ function useWordleGame(userInput, gameId, inputRefs) {
             console.log("Status:", result.status);
             console.log("Response:", data);
             console.log("Game ID:", gameId);
+            console.log("User ID:", userId);
             console.log("Guess:", guess);
 
             if(!result.ok || !data.valid){
@@ -134,9 +142,17 @@ function useWordleGame(userInput, gameId, inputRefs) {
         setCurrentRow(prev => prev + 1); //ensure we are advancing to the next row correctly
     }
 
+    // Setup / restore game
     useEffect(() => {
         async function restoreGame() {
+            setIsRestoring(true);
+            setRestoreError('');
+
             try {
+                if(!gameId){
+                    throw new Error('No active game found.');
+                }
+
                 const response = await fetch(
                     `${API_URL}/api/wordle/game/${gameId}`
                 );
@@ -149,7 +165,16 @@ function useWordleGame(userInput, gameId, inputRefs) {
                     );
                 }
 
-                // Reconstruct empty board
+                const inputLength = Number(data.user_input);
+                if (!Number.isInteger(inputLength) ||
+                    inputLength < 5 || inputLength > 8) {
+                    throw new Error('Invalid game configuration.');
+                }
+
+                // setUserInput(inputLength);
+                setUserId(data.user_id);
+
+                // Reconstruct / Initialize empty board
                 const restoredBoard = Array.from(
                     { length: userInput + 1 },
                     () => Array(userInput).fill('')
@@ -183,16 +208,12 @@ function useWordleGame(userInput, gameId, inputRefs) {
             }
         }
 
-        if (!gameId || !userInput) {
-            setIsRestoring(false);
-            return;
-        }
-
         restoreGame();
 
-    }, [gameId, userInput]);
+    }, [gameId]);
 
     return {
+        userId,
         board, 
         currentRow,
         guessResults,

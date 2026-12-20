@@ -28,6 +28,18 @@ function WordleKeyBoard({
 
         if(key === 'ENTER'){
             onSubmitGuess();
+            // Refocus after hitting enter
+            const lastFilledIndex = board[currentRow].findLastIndex(
+                letter => letter !== ''
+            );
+            
+            const targetIndex = lastFilledIndex === -1
+                ? userInput - 1
+                : lastFilledIndex;
+                
+            inputRefs.current[
+                currentRow * userInput + targetIndex
+            ]?.focus();
         }
         else if(key === 'BACKSPACE'){
             const lastFilledIndex = board[currentRow].findLastIndex(
@@ -49,9 +61,16 @@ function WordleKeyBoard({
                 letter => letter === ''
             );
 
-            if (firstEmptyIndex !== -1) {
-                onLetterInput(currentRow, firstEmptyIndex, key);
-            }
+            const targetIndex = firstEmptyIndex === -1
+                ? userInput - 1
+                : firstEmptyIndex;
+
+            onLetterInput(currentRow, targetIndex, key);
+
+            // Keep focus within the current row
+            inputRefs.current[
+                currentRow * userInput + targetIndex
+            ]?.focus();
         }
     }
 

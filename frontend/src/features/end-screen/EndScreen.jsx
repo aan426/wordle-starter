@@ -47,7 +47,7 @@ function EndScreen({ winStatus, gameId, userId }) {
         }
     }, [gameId]);
 
-    async function deleteGame(destination) {
+    async function deleteGame(destination, saveUser) {
         if (isDeleting) return;
         setIsDeleting(true);
 
@@ -66,13 +66,16 @@ function EndScreen({ winStatus, gameId, userId }) {
 
             sessionStorage.removeItem('gameId');
             sessionStorage.removeItem('userInput');
-
-            navigate(destination, {
-                state:{
-                    userId: userId
-                }
-            });
-
+            if(saveUser){
+                navigate(destination, {
+                    state:{
+                        userId: userId
+                    }
+                });
+            }
+            else{
+                navigate(destination);
+            }
         } catch (error) {
             console.error(error);
             setError(error.message || 'Something went wrong. Please try again');
@@ -102,16 +105,16 @@ function EndScreen({ winStatus, gameId, userId }) {
                 <div className="buttons">
                     {/* probably change to button with onClick to delete user */}
                     <button
-                        className="back-button"
-                        onClick={() => deleteGame('/')}
+                        className="back-button-end"
+                        onClick={() => deleteGame('/', false)}
                         disabled={isDeleting}
                     >
                         Exit
                     </button>
                     {/* probably change to button with onClick to re-use userId */}
                     <button
-                        className="back-button"
-                        onClick={() => deleteGame('/wordle')}
+                        className="again-button"
+                        onClick={() => deleteGame('/wordle', true)}
                         disabled={isDeleting}
                     >
                         Again

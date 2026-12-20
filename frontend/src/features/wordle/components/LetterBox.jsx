@@ -1,3 +1,5 @@
+import { useState, useEffect } from 'react';
+
 //All the parameters are called props
 function LetterBox({
     letter,
@@ -13,11 +15,26 @@ function LetterBox({
     onSubmitGuess,
     onRevealComplete
 }) {
+    const [showResult, setShowResult] = useState(false);
+
+    // Ensure animation only reveals color one at a time
+    useEffect(() => {
+        setShowResult(false);
+
+        if (result === undefined) return;
+
+        const timer = setTimeout(() => {
+            setShowResult(true);
+        }, colIndex * 300 + 300);
+
+        return () => clearTimeout(timer);
+    }, [result, colIndex]);
+
     return (
         <input
             ref={inputRef}
             className={`letter-box ${
-                result !== undefined
+                showResult && result !== undefined
                     ? `result-${result}`
                     : ''
             } ${

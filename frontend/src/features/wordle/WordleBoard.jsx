@@ -75,7 +75,7 @@ function WordleBoard() {
     if (isRestoring) {
         return (
             <div className="wordle-board-page">
-                <h1>Wordle Board</h1>
+                <h1>Infinite Wordle</h1>
                 <p>Restoring your game...</p>
             </div>
         );
@@ -86,16 +86,19 @@ function WordleBoard() {
         return (
             <div className="wordle-board-page">
                 <h1>Unable to restore game</h1>
-                <p className="error-message">
-                    {restoreError}
-                </p>
+                <button
+                    className="back-button"
+                    onClick={() => navigate('/wordle')}
+                >
+                    ← Back
+                </button>
             </div>
         );
     }
     
     return (
         <div className="wordle-board-page">
-            <h1>Wordle Board</h1>
+            <h1>Infinite Wordle</h1>
             {error && (
                 <p className="error-message">
                     {error}
@@ -166,7 +169,7 @@ function WordleBoard() {
                         isFinished={showEndScreen}
                     />
                 </div>
-                
+
                 {showEndScreen && (
                     <EndScreen 
                         winStatus={winStatus} 

@@ -74,8 +74,10 @@ function WordleKeyBoard({
         }
     }
 
-    guessResults && Object.entries(guessResults).forEach(
-    ([rowIndex, results]) => {
+    // Builds letterStatuses by looping through previous guesses
+    guessResults && Object.entries(guessResults)
+    .filter(([rowIndex]) => Number(rowIndex) < currentRow)
+    .forEach(([rowIndex, results]) => {
         results.forEach((result, colIndex) => {
             const letter = board[rowIndex][colIndex];
 

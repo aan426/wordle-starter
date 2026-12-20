@@ -1,10 +1,8 @@
 // TODO:
-// Add a timer
-// Add a score board
-// Add user id
+// fix user id logic
 
-import { useLocation, useNavigate } from 'react-router-dom'; //access to any state passed during navigation
-import { useRef, useEffect, use } from 'react'; //useRef allows for automatic cursor movement
+import { useNavigate } from 'react-router-dom'; //access to any state passed during navigation
+import { useRef, useEffect } from 'react'; //useRef allows for automatic cursor movement
 //useState --> rerend, useRef --> keep track of things without needing to rerender
 //useEffect perform this operation once you've updated/rerendered the component (ex: called a set useState)
 import './WordleBoard.css';
@@ -16,16 +14,16 @@ import WordleScore from './components/WordleScore.jsx';
 import WordleTimer from './components/WordleTimer.jsx';
 
 function WordleBoard() {
-    const location = useLocation();
-    const gameId = location.state?.gameId || sessionStorage.getItem('gameId');
-    const userInput = Number(location.state?.userInput || sessionStorage.getItem('userInput'));
+    // const location = useLocation();
+    const gameId = sessionStorage.getItem('gameId');
+    const userId = sessionStorage.getItem('userId');
+    const userInput = Number(sessionStorage.getItem('userInput'));
     const inputRefs = useRef([]); //hold references to input boxes
     const boxSize = userInput <= 6 ? 75 : 60;
     const navigate = useNavigate();
 
     // Moved all game logic to useWordleGame.jsx, all useStates variables are now managed by it
     const {
-        userId,
         board, 
         currentRow,
         guessResults,
@@ -39,7 +37,7 @@ function WordleBoard() {
         handleBackspace,
         handleSubmitGuess,
         handleRevealComplete
-    } = useWordleGame(userInput, gameId, inputRefs);
+    } = useWordleGame(userInput, gameId, inputRefs, userId);
 
 
     // This triggers after currentRow gets updated
@@ -67,6 +65,12 @@ function WordleBoard() {
             <div className="wordle-board-page">
                 <h1>No active game found</h1>
                 <p>Please start a new game.</p>
+                <button
+                    className="back-button"
+                    onClick={() => navigate('/wordle')}
+                >
+                    ← Back
+                </button>
             </div>
         );
     }

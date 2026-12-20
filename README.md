@@ -91,6 +91,13 @@ In our version of Wordle, there are 2 key differences from the original:
       - Solution:
         - using HTML and CSS over prebuilt keyboards
           - better control over design and abilities
+    - Adding user_id, deciding who owns the game info and what verifications should be required
+      - Originally went with just saving game_id on sessionStorage
+      - Added user_id to game for score abilities
+        - added complications for each backend route, what checks need to be done and how to get the information. Should frontend keep user_id or just get it from backend
+      - Solution:
+        - added user_id to session_state and if the user_id went stale, it would be recreated in the backend
+        - why: clearer user_id persistence from frontend to backend
 ---
 
 ## Getting Started
@@ -114,6 +121,10 @@ wordle-starter/
 
 The frontend is a React application built with Vite. It is pre-configured with CORS support to communicate with the backend.
 
+### env file
+create an .env file in frontend/ and copy the content from .env.example
+
+### run frontend local
 ```bash
 cd frontend
 npm install

@@ -31,7 +31,7 @@ function HomePage() {
                 state: { 
                     userId: data.user_id 
                 } 
-            }); // send userInputLen and gameId to next page
+            }); 
     
         } catch (error) {
             console.error(error);

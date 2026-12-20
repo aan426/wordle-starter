@@ -19,7 +19,7 @@ function EndScreen({ winStatus, gameId, userId }) {
 
             try {
                 const response = await fetch(
-                    `${API_URL}/api/wordle/target-word/${gameId}`
+                    `${API_URL}/api/wordle/target-word/${gameId}/${userId}`
                 );
                 
                 const data = await response.json();
@@ -28,7 +28,6 @@ function EndScreen({ winStatus, gameId, userId }) {
                     throw new Error(data.detail || 'Unable to retrieve target word');
                 }
 
-                
                 setTargetWord(data.target_word);
 
             } catch (error) {
@@ -53,7 +52,7 @@ function EndScreen({ winStatus, gameId, userId }) {
 
         try {
             const response = await fetch(
-                `${API_URL}/api/wordle/game/${gameId}`,
+                `${API_URL}/api/wordle/game/${gameId}/${userId}`,
                 {
                     method: 'DELETE'
                 }
@@ -67,13 +66,10 @@ function EndScreen({ winStatus, gameId, userId }) {
             sessionStorage.removeItem('gameId');
             sessionStorage.removeItem('userInput');
             if(saveUser){
-                navigate(destination, {
-                    state:{
-                        userId: userId
-                    }
-                });
+                navigate(destination);
             }
             else{
+                sessionStorage.removeItem('userId');
                 navigate(destination);
             }
         } catch (error) {
@@ -83,6 +79,8 @@ function EndScreen({ winStatus, gameId, userId }) {
         } finally {
             setIsDeleting(false);
         }
+
+        
     }
 
     return (

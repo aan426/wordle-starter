@@ -4,9 +4,9 @@ import { useState, useEffect } from 'react'; //useRef allows for automatic curso
 import { API_URL } from '../../../config'; //now from config file
 
 // Storing Game Logic
-function useWordleGame(userInput, gameId, inputRefs) {
-    // Get from backend
-    const[userId, setUserId] = useState('');
+function useWordleGame(userInput, gameId, inputRefs, userId) {
+    // // Get from backend
+    // const[userId, setUserId] = useState('');
 
     //Game board
     const [board, setBoard] = useState(
@@ -149,12 +149,12 @@ function useWordleGame(userInput, gameId, inputRefs) {
             setRestoreError('');
 
             try {
-                if(!gameId){
+                if(!gameId || !userId){
                     throw new Error('No active game found.');
                 }
 
                 const response = await fetch(
-                    `${API_URL}/api/wordle/game/${gameId}`
+                    `${API_URL}/api/wordle/game/${gameId}/${userId}`
                 );
 
                 const data = await response.json();
@@ -172,7 +172,7 @@ function useWordleGame(userInput, gameId, inputRefs) {
                 }
 
                 // setUserInput(inputLength);
-                setUserId(data.user_id);
+                // setUserId(data.user_id);
 
                 // Reconstruct / Initialize empty board
                 const restoredBoard = Array.from(

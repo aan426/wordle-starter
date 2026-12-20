@@ -116,7 +116,13 @@ all_users: dict[str, User] = {}
 def create_wordle_board(request: WordleRequest):
     user_id = request.user_id
 
-    if not user_id:
+    if user_id:
+        if user_id not in all_users: # stale user id or can't be a value that's not in the dictionary
+            raise HTTPException(
+                status_code=404,
+                detail="User not found"
+            )
+    else: # user id can start empty
         user_id = str(uuid4())
         all_users[user_id] = User()
     
@@ -205,16 +211,27 @@ def verify_guess(guessRequest: WordleGuess):
 
     return {"valid" : True, "result" : result, "win_status" : game.win_status}
 
-# Get game state by game_id
-@app.get("/api/wordle/game/{game_id}")
-def get_game_state(game_id: str):
+# Get game state by game_id and user_id
+@app.get("/api/wordle/game/{game_id}/{user_id}")
+def get_game_state(game_id: str, user_id: str):
 
+    user = all_users.get(user_id)
     game = all_games.get(game_id)
 
     if game is None:
         raise HTTPException(
             status_code=404,
             detail="Game not found"
+        )
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+    if game.user_id != user_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid user"
         )
 
     return {
@@ -227,14 +244,26 @@ def get_game_state(game_id: str):
         "win_status": game.win_status
     }
 
-# Get target word by game_id
-@app.get("/api/wordle/target-word/{game_id}")
-def get_target_word(game_id: str):
+# Get target word by game_id and user_id
+@app.get("/api/wordle/target-word/{game_id}/{user_id}")
+def get_target_word(game_id: str, user_id: str):
+    user = all_users.get(user_id)
     game = all_games.get(game_id)
+
     if game is None:
         raise HTTPException(
             status_code=404,
             detail="Game not found"
+        )
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+    if game.user_id != user_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid user"
         )
     if not game.is_finished:
         raise HTTPException(
@@ -243,15 +272,26 @@ def get_target_word(game_id: str):
         )
     return {"target_word" : game.get_target_word()}
 
-# Delete game by game_id
-@app.delete("/api/wordle/game/{game_id}")
-def delete_game(game_id: str):
+# Delete game by game_id and user_id
+@app.delete("/api/wordle/game/{game_id}/{user_id}")
+def delete_game(game_id: str, user_id: str):
+    user = all_users.get(user_id)
     game = all_games.get(game_id)
 
     if game is None:
         raise HTTPException(
             status_code=404,
             detail="Game not found"
+        )
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+    if game.user_id != user_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid user"
         )
 
     if not game.is_finished:

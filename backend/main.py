@@ -1,4 +1,5 @@
-# Todo: track users with userID and their scores
+# Todo: separate parts of the file?
+# Turn guess Bank and ans bank into a dictionary? or a cache?
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -37,7 +38,7 @@ class WordleGame:
     def __init__(self, target_len: int, user_id: str):
         self.target_len = target_len
         self.target_word = None
-        self.guess_bank = set()
+        self.guess_bank = set() # Turn this into a dictionary? or a cache?
         self.freq_map = {}
         self.is_finished = False
         self.win_status = False

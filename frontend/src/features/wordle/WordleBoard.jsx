@@ -1,6 +1,3 @@
-// TODO:
-// fix user id logic
-
 import { useNavigate } from 'react-router-dom'; //access to any state passed during navigation
 import { useRef, useEffect } from 'react'; //useRef allows for automatic cursor movement
 //useState --> rerend, useRef --> keep track of things without needing to rerender

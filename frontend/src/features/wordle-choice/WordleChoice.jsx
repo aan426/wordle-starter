@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react' //store info that changes over time
 import './WordleChoice.css'
-import { useNavigate, useLocation } from "react-router-dom"; //better for page navigation than link bc of async functions
+import { useNavigate } from "react-router-dom"; //better for page navigation than link bc of async functions
 
 import { API_URL } from '../../config'; //now from config file
 
@@ -8,24 +8,24 @@ function WordleChoice() {
   const [userInput, setUserInput] = useState('')
   const navigate = useNavigate();
   const [error, setError] = useState('');
-  const location = useLocation();
-  const [userId, setUserId] = useState(
-    location.state?.userId || 
-    sessionStorage.getItem('userId') || 
-    '') //if empty, backend will treat it like a new user
-  
-  // variable that disables begin button if input is invalid (not between 5 and 8)
-  const isValid = Number(userInput) >= 5 && Number(userInput) <= 8;
+  const [userId, setUserId] = useState(sessionStorage.getItem('userId') || null) //if empty, backend will treat it like a new user
+  const [isCreatingGame, setIsCreatingGame] = useState(false);
+
   //stale id check
   const [isCheckingUser, setIsCheckingUser] = useState(true);
-  const [userCheckSucess, setUserCheckSucess] = useState(false);
+  const [isUserVerified, setIsUserVerified] = useState(false);
 
+    // variable that disables begin button if input is invalid (not between 5 and 8)
+  const isValid = Number(userInput) >= 5 && Number(userInput) <= 8;
+  const canBegin = isValid && !isCheckingUser && (!userId || isUserVerified) && !isCreatingGame;
+  
   useEffect(() => {
     async function checkUser() {
         if (!userId) {
             setIsCheckingUser(false);
             return;
         }
+        setIsCheckingUser(true);
 
         try {
             const response = await fetch(
@@ -35,13 +35,13 @@ function WordleChoice() {
             if (response.status === 404) {
                 // stale userId
                 sessionStorage.removeItem('userId');
-                setUserId('');
+                setUserId(null); // valid user_id starting point
             } 
             else if (!response.ok) {
                 throw new Error('Unable to verify user');
             }
 
-            setUserCheckSucess(true);
+            setIsUserVerified(true);
 
         } catch (error) {
             console.error('User verification error:', error);
@@ -52,7 +52,7 @@ function WordleChoice() {
     }
 
     checkUser();
-  }, []);
+  }, [userId]);
 
   //Stale game_ids and userInput
   useEffect(() => {
@@ -62,6 +62,13 @@ function WordleChoice() {
   }, []);
 
   async function sendInput() {
+    if(isCreatingGame){
+      return;
+    }
+
+    setIsCreatingGame(true);
+    setError('');
+
     try {
       const result = await fetch(`${API_URL}/api/wordle/game`, {
         method: 'POST',
@@ -78,6 +85,11 @@ function WordleChoice() {
         return;
       }
 
+      if (!data?.game_id || !data?.user_id) {
+        setError('Invalid response received from the server.');
+        return;
+      }
+
       // Save session state even if page refreshes
       sessionStorage.setItem('gameId', data.game_id);
       sessionStorage.setItem('userInput', userInput);
@@ -88,6 +100,8 @@ function WordleChoice() {
     } catch (error) {
       console.error(error);
       setError(error.message || 'Unable to connect to the server');
+    } finally {
+        setIsCreatingGame(false);
     }
   }
 
@@ -110,7 +124,7 @@ function WordleChoice() {
             value={userInput}
             onChange={(e) => {
                 const value = e.target.value;
-                // ensure only whole numbers are input
+                // ensure only whole, pos numbers are entered
                 if (value === '' || /^\d+$/.test(value)) {
                     setUserInput(value);
                 }
@@ -132,7 +146,7 @@ function WordleChoice() {
             Return
           </button>
 
-          {isValid && !isCheckingUser && userCheckSucess? (
+          {canBegin? (
             <button className="begin-button" onClick={sendInput}>
               Begin
             </button>

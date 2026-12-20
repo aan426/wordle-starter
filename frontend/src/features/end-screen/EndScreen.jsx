@@ -8,6 +8,8 @@ import { API_URL } from '../../config'; //now from config file
 
 function EndScreen({ winStatus, gameId, userId }) {
     const [targetWord, setTargetWord] = useState('');
+    const [wins, setWins] = useState(0);
+    const [totalGames, setTotalGames] = useState(0);
     const [isDeleting, setIsDeleting] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
@@ -47,6 +49,50 @@ function EndScreen({ winStatus, gameId, userId }) {
             setIsLoading(false);
         }
     }, [gameId]);
+
+    useEffect(() => {
+        async function getScores() {
+            if (!userId) return;
+
+            try {
+                setIsLoading(true);
+                setError('');
+
+                const response = await fetch(
+                    `${API_URL}/api/wordle/score/${userId}`
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.detail || 'Unable to retrieve scores'
+                    );
+                }
+
+                setWins(data.win_score);
+                setTotalGames(data.total_games);
+
+            } catch (err) {
+                console.error('Score retrieval error:', err);
+                setError(err.message);
+
+            } finally {
+                setIsLoading(false);
+            }
+        }
+
+        getScores();
+
+    }, [userId]);
+
+    if (isLoading) {
+        return <div className="wordle-score">Loading scores...</div>;
+    }
+
+    if (error) {
+        return <div className="wordle-score">{error}</div>;
+    }
 
     async function deleteGame(destination, saveUser) {
         if (isDeleting) return;
@@ -99,6 +145,11 @@ function EndScreen({ winStatus, gameId, userId }) {
                     <h1 className="lost">You Lose! 💔</h1>
                 )}
                 <h2>Target Word: {targetWord || 'Loading...'}</h2>
+                <p className="scores">
+                    Current Scores:<br />
+                    Wins: {wins}<br />
+                    Total Games: {totalGames}
+                </p>
                 <p>Want to play again?</p>
                 <p>(exiting will reset your score)</p>
 

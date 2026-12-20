@@ -49,3 +49,8 @@
     background-color: #6bb0d9;
     transform: translateY(-3px);
 }
+
+.scores{
+    color: rgb(255, 174, 0);
+    font-size: 18px;
+}

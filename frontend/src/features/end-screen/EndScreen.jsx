@@ -4,7 +4,7 @@ import './EndScreen.css';
 
 import { API_URL } from '../../config'; //now from config file
 
-function EndScreen({ winStatus, gameId }) {
+function EndScreen({ winStatus, gameId, userId }) {
     const [targetWord, setTargetWord] = useState('');
     const [isDeleting, setIsDeleting] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
@@ -67,7 +67,11 @@ function EndScreen({ winStatus, gameId }) {
             sessionStorage.removeItem('gameId');
             sessionStorage.removeItem('userInput');
 
-            navigate(destination);
+            navigate(destination, {
+                state:{
+                    userId: userId
+                }
+            });
 
         } catch (error) {
             console.error(error);

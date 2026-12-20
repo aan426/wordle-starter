@@ -150,6 +150,7 @@ function WordleBoard() {
                     <EndScreen 
                         winStatus={winStatus} 
                         gameId={gameId}
+                        userId={userId}
                     />
                 )}
             </div>

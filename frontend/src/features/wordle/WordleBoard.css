@@ -140,3 +140,33 @@
 .letter-box.no-click {
     pointer-events: none;
 }
+
+.wordle-game-layout {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 30px;
+    margin-top: 20px;
+}
+
+.wordle-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 170px;
+    flex-shrink: 0;
+}
+
+.back-button {
+    padding: 8px 12px;
+    width: fit-content;
+    border: none;
+    border-radius: 6px;
+    background-color: #555;
+    color: white;
+    cursor: pointer;
+}
+
+.back-button:hover {
+    background-color: #333;
+}

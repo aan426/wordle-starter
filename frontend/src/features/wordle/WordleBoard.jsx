@@ -3,8 +3,8 @@
 // Add a score board
 // Add user id
 
-import { useLocation } from 'react-router-dom'; //access to any state passed during navigation
-import { useRef, useEffect } from 'react'; //useRef allows for automatic cursor movement
+import { useLocation, useNavigate } from 'react-router-dom'; //access to any state passed during navigation
+import { useRef, useEffect, use } from 'react'; //useRef allows for automatic cursor movement
 //useState --> rerend, useRef --> keep track of things without needing to rerender
 //useEffect perform this operation once you've updated/rerendered the component (ex: called a set useState)
 import './WordleBoard.css';
@@ -12,6 +12,7 @@ import WordleRow from './components/WordleRow.jsx';
 import useWordleGame from './hooks/useWordleGame.jsx';
 import EndScreen from '../end-screen/EndScreen.jsx';
 import WordleKeyBoard from './components/WordleKeyBoard.jsx';
+import WordleScore from './components/WordleScore.jsx';
 
 function WordleBoard() {
     const location = useLocation();
@@ -19,6 +20,7 @@ function WordleBoard() {
     const userInput = Number(location.state?.userInput || sessionStorage.getItem('userInput'));
     const inputRefs = useRef([]); //hold references to input boxes
     const boxSize = userInput <= 6 ? 75 : 60;
+    const navigate = useNavigate();
 
     // Moved all game logic to useWordleGame.jsx, all useStates variables are now managed by it
     const {
@@ -86,50 +88,71 @@ function WordleBoard() {
                     {error}
                 </p>
             )}
-            <div 
-                className="wordle-board-container"
-                // dynamically change box size for user input
-                style={{
-                    width: `${Number(userInput) * (userInput <= 6 ? 95 : 75)}px`, //allows for dynamic width change of wordle box
-                }}
-            >
-                <div className="wordle-board-content">
-                    {board.map((row, rowIndex) => ( //dynamically creates n+1 divs (1 for each row)
-                        <WordleRow //moved row and letter box handling to components
-                            key={rowIndex}
-                            rowLetters={row}
-                            rowIndex={rowIndex}
-                            currentRow={currentRow}
-                            currRowGuessResults={guessResults[rowIndex]}
-                            boxSize={boxSize}
-                            userInput={userInput}
-                            inputRefs={inputRefs}
-                            onLetterInput={handleLetterInput}
-                            onBackspace={handleBackspace}
-                            onSubmitGuess={handleSubmitGuess}
-                            onRevealComplete={handleRevealComplete}
-                        />
-                    ))}
+            <div className="wordle-game-layout">
+
+                <div className="wordle-sidebar">
+
+                    <button
+                        className="back-button"
+                        onClick={() => navigate('/wordle', { 
+                            state: { 
+                                userId: userId 
+                            } 
+                        })}
+                    >
+                        ← Back
+                    </button>
+
+                    <WordleScore
+                        userId={userId}
+                    />
+
                 </div>
-                <WordleKeyBoard 
-                    onLetterInput={handleLetterInput}
-                    onBackspace={handleBackspace}
-                    onSubmitGuess={handleSubmitGuess}
-                    currentRow={currentRow}
-                    userInput={userInput}
-                    board={board}
-                    isSubmitting={isSubmitting}
-                    isRowSubmitted={!!guessResults[currentRow]}
-                    inputRefs={inputRefs}
-                    guessResults={guessResults}
-                />
+                <div 
+                    className="wordle-board-container"
+                    // dynamically change box size for user input
+                    style={{
+                        width: `${Number(userInput) * (userInput <= 6 ? 95 : 75)}px`, //allows for dynamic width change of wordle box
+                    }}
+                >
+                    <div className="wordle-board-content">
+                        {board.map((row, rowIndex) => ( //dynamically creates n+1 divs (1 for each row)
+                            <WordleRow //moved row and letter box handling to components
+                                key={rowIndex}
+                                rowLetters={row}
+                                rowIndex={rowIndex}
+                                currentRow={currentRow}
+                                currRowGuessResults={guessResults[rowIndex]}
+                                boxSize={boxSize}
+                                userInput={userInput}
+                                inputRefs={inputRefs}
+                                onLetterInput={handleLetterInput}
+                                onBackspace={handleBackspace}
+                                onSubmitGuess={handleSubmitGuess}
+                                onRevealComplete={handleRevealComplete}
+                            />
+                        ))}
+                    </div>
+                    <WordleKeyBoard 
+                        onLetterInput={handleLetterInput}
+                        onBackspace={handleBackspace}
+                        onSubmitGuess={handleSubmitGuess}
+                        currentRow={currentRow}
+                        userInput={userInput}
+                        board={board}
+                        isSubmitting={isSubmitting}
+                        isRowSubmitted={!!guessResults[currentRow]}
+                        inputRefs={inputRefs}
+                        guessResults={guessResults}
+                    />
+                </div>
+                {showEndScreen && (
+                    <EndScreen 
+                        winStatus={winStatus} 
+                        gameId={gameId}
+                    />
+                )}
             </div>
-            {showEndScreen && (
-                <EndScreen 
-                    winStatus={winStatus} 
-                    gameId={gameId}
-                />
-            )}
         </div>
     );
 }

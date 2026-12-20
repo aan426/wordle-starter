@@ -278,3 +278,18 @@ def create_user():
         "win_score": 0,
         "total_games": 0
     }
+
+@app.get("/api/wordle/score/{user_id}")
+def get_user_scores(user_id : str):
+    user = all_users.get(user_id)
+
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    return {
+        "win_score": user.get_win_score(),
+        "total_games": user.get_total_games()
+    }

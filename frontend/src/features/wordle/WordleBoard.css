@@ -1,7 +1,7 @@
 .wordle-board-page {
     min-height: 100vh;
     background-color: #e6f4ff;
-    padding: 20px;
+    padding:10px;
 
     display: flex;
     flex-direction: column;

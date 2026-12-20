@@ -170,3 +170,8 @@
 .back-button:hover {
     background-color: #333;
 }
+
+.wordle-timer-sidebar {
+    width: 150px;
+    flex-shrink: 0;
+}

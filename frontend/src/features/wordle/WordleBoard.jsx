@@ -13,6 +13,7 @@ import useWordleGame from './hooks/useWordleGame.jsx';
 import EndScreen from '../end-screen/EndScreen.jsx';
 import WordleKeyBoard from './components/WordleKeyBoard.jsx';
 import WordleScore from './components/WordleScore.jsx';
+import WordleTimer from './components/WordleTimer.jsx';
 
 function WordleBoard() {
     const location = useLocation();
@@ -47,6 +48,18 @@ function WordleBoard() {
             inputRefs.current[currentRow * userInput]?.focus();
         }
     }, [currentRow, isRestoring, showEndScreen, userInput]); // says which variable update triggers the operation
+
+    // Initialize timer when game starts / refreshes
+    useEffect(() => {
+        if (!gameId) return;
+
+        const startKey = `wordle_start_${gameId}`;
+
+        // Only initialize if this game doesn't already have a timer
+        if (!sessionStorage.getItem(startKey)) {
+            sessionStorage.setItem(startKey, Date.now());
+        }
+    }, [gameId]);
 
     // Validate game information
     if (!gameId || !userInput) {
@@ -146,6 +159,14 @@ function WordleBoard() {
                         guessResults={guessResults}
                     />
                 </div>
+
+                <div className="wordle-timer-sidebar">
+                    <WordleTimer
+                        gameId={gameId}
+                        isFinished={showEndScreen}
+                    />
+                </div>
+                
                 {showEndScreen && (
                     <EndScreen 
                         winStatus={winStatus} 

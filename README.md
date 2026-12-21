@@ -16,8 +16,9 @@ You can play an online version of Wordle [here](https://www.nytimes.com/games/wo
   - Letters that are not in the target word turn gray.
 4. Answers are never plural.
 5. You have the length of target word plus 1 guesses to solve the Wordle.
-6. Once the game is complete you can see your current scores.
-7. You have the option to play again or exit, but once you exit all of your scores are gone.
+6. You can return to selecting a word length and keep your current scores.
+7. Once the game is complete you can see your current scores.
+8. You have the option to play again or exit, but once you exit all of your scores are gone.
 
 ## SetUp
 

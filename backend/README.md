@@ -1,8 +1,22 @@
+# Infinite Wordle Backend
+
 ## Technologies Used
 
 ### Backend
 - Python
 - FastAPI
+
+### Features
+- Game Creation: Create a new game with a configurable word length between 5 and 8 letters. 
+    - Randomly select a target word from the dictionary.
+- Set Up Dictionaries: uses 2 different sets of words for valid answer options vs valid guesses
+    - Free Source for wordBank: https://github.com/dolph/dictionary/blob/master/enable1.txt
+- Word Validation: Verify that submitted guesses are valid guessBank words.
+- Guess Submission: Accept guesses from the frontend and compare them against the target word.
+- Guess Result: Return [0,1,2] feedback for each letter:
+- Game State Management: Track the target word, previous guesses, feedback, remaining attempts, and game status.
+- Score Tracking: Maintain the number of games played and wins for each user.
+- Game Results: Determine whether the player wins or loses and return the target word and updated scores.
 
 ## Word List Generator
 

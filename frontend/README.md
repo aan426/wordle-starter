@@ -1,4 +1,4 @@
-# Wordle FrontEnd
+# Infinite Wordle FrontEnd
 
 ## Technologies Used
 

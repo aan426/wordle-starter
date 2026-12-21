@@ -1,57 +1,23 @@
-# Wordle Full Stack Assessment
+# Infinite Wordle
 
 ## Background
 
-Wordle is a simple game in which you have to guess a five-letter word. You get six guesses, learning a little more information with each guess, and eventually narrow your guesses down to find the answer.
+Infinite Wordle is a twist on the Wordle game. You can change the word length and replay infinite times.
 
 You can play an online version of Wordle [here](https://www.nytimes.com/games/wordle/index.html).
 
 ## Rules
 
-1. Letters that are in the answer and in the right place turn green.
-2. Letters that are in the answer but in the wrong place turn yellow.
-3. Letters that are not in the answer turn gray.
+1. You enter a value 5-8 to begin a new game.
+2. You have to fill out each box in order and enter a valid word.
+3. If the guess is validL
+  - Letters that are in the right place turn green.
+  - Letters that are in the target word but in the wrong place turn yellow.
+  - Letters that are not in the target word turn gray.
 4. Answers are never plural.
-5. Letters can appear more than once. So if your guess includes two of one letter, they may both turn yellow, both turn green, or one could be yellow and the other green.
-6. Each guess must be a valid word in Wordle's dictionary. You can't guess ABCDE, for instance.
-7. You do not have to include correct letters in subsequent guesses.
-8. You have six guesses to solve the Wordle.
-
-## Goal
-
-Your goal is to design and build a full stack Wordle application with both a REST API backend and a React frontend.
-
-In our version of Wordle, there are 2 key differences from the original:
-
-1. **Multiple Games**: The user can create and play as many games as they want.
-2. **Configurable Word Length**: The user can configure the number of letters in the target word to be anywhere between 5 to 8 letters, but they will always only have N+1 turns to guess the word. For instance, traditional Wordle involves guessing a five-letter word over six turns, but in our version, the user can pick 7 as the number of letters and get 8 turns to guess the word.
-
-### Backend Requirements
-
-- Build a REST API that supports:
-  - Creating a new game (with configurable word length 5-8)
-  - Submitting guesses and receiving feedback (green/yellow/gray for each letter)
-  - Retrieving game state
-  - Validating that guesses are real words
-- Use appropriate data storage for game state
-
-### Frontend Requirements
-
-- Build a React UI that allows users to:
-  - Start a new game with a selected word length (5-8 letters)
-  - Enter guesses via an on-screen keyboard or physical keyboard
-  - See feedback for each guess (green/yellow/gray letters)
-  - View their guess history for the current game
-  - See when they've won or lost
-
-**Use of AI is allowed and encouraged for this assessment.**
-
-### Assumptions
-- Rules:
-  - Guesses can be plural, but not answers
-  - Use 2 different sets of words for valid answer options vs valid guesses
-    - Free Source for wordBank: https://github.com/dolph/dictionary/blob/master/enable1.txt
----
+5. You have the length of target word plus 1 guesses to solve the Wordle.
+6. Once the game is complete you can see your current scores.
+7. You have the option to play again or exit, but once you exit all of your scores are gone.
 
 ## SetUp
 

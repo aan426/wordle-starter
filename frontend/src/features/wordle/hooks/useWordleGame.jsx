@@ -5,9 +5,6 @@ import { API_URL } from '../../../config'; //now from config file
 
 // Storing Game Logic
 function useWordleGame(userInput, gameId, inputRefs, userId) {
-    // // Get from backend
-    // const[userId, setUserId] = useState('');
-
     //Game board
     const [board, setBoard] = useState(
         Array.from({length: userInput + 1}, () => Array(userInput).fill('')) //set board to be array with (n+1, n) sizing

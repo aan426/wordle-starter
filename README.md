@@ -51,68 +51,18 @@ In our version of Wordle, there are 2 key differences from the original:
   - Guesses can be plural, but not answers
   - Use 2 different sets of words for valid answer options vs valid guesses
     - Free Source for wordBank: https://github.com/dolph/dictionary/blob/master/enable1.txt
-
-- Problems:
-  - Where to get a valid list of answers and guesses for characters 5 - 8 in length
-    - Solution: 
-      - Free Source for wordBank: https://github.com/dolph/dictionary/blob/master/enable1.txt
-      - Script a filter for all words by length and plurality
-  - How to determine plurality
-    - Solution:
-      - Use python inflex library
-  - Set up the grid 
-    - Solution:
-      - useState() of a 2D array, limit the row using .map()
-      - gridTemplateColumns: 'repeat()' lets me create as many columns, of equal size
-  - How to automatically move from one box to the next/previous box
-    - Solution:
-      - Use useRef()
-        why:
-          - safer to use with React than DOM methods
-            - component encapsulation & reusability
-              - each reference is unique and you can render the components many times
-            - synchronizes with React Lifecycle
-              - will automatically reset ref.current to null is the element is deleted
-            - works with Reacts render engine
-              - focusing on a input, playing a video, scrolling 
-          - creates objects that store info between renders
-            - we can store each HTML reference between each input
-              --> each input causes a re-render because of useState, but we don't need to change anything visually when storing the html divs
-    - Losing game Id when page refreshes
-      - Solution:
-        - use sessionStorage, but it won't save information if the tab is exited (fine since we're not using an account)
-    - Changing tile color with animation
-      - Solution:
-        - use React with css animation instead of DOM manipulation for better consistency, persistence, and maintanence
-    - Auto scroll to next line
-      - Solution:
-        - useEffect allows a rerender to complete before performing an operation based on a useState variable change
-    - Add on screen keyboard
-      - Solution:
-        - using HTML and CSS over prebuilt keyboards
-          - better control over design and abilities
-    - Adding user_id, deciding who owns the game info and what verifications should be required
-      - Originally went with just saving game_id on sessionStorage
-      - Added user_id to game for score abilities
-        - added complications for each backend route, what checks need to be done and how to get the information. Should frontend keep user_id or just get it from backend
-      - Solution:
-        - added user_id to session_state and if the user_id went stale, it would be recreated in the backend
-        - why: clearer user_id persistence from frontend to backend
 ---
 
 ## Getting Started
 
 This repository includes boilerplate code to help you get started quickly.
 
-### Project Structure
-
+### Basic Project Structure
+Detailed structures on specified ReadMes
 ```
 wordle-starter/
 ├── frontend/           # React application (Vite)
 ├── backend/            # FastAPI application
-│   ├── main.py
-│   ├── requirements.txt
-│   └── Dockerfile
 ├── docker-compose.yml
 └── README.md
 ```
@@ -121,10 +71,6 @@ wordle-starter/
 
 The frontend is a React application built with Vite. It is pre-configured with CORS support to communicate with the backend.
 
-### env file
-create an .env file in frontend/ and copy the content from .env.example
-
-### run frontend local
 ```bash
 cd frontend
 npm install
@@ -142,7 +88,19 @@ The frontend will be available at `http://localhost:5173`.
 
 The backend is a FastAPI application with CORS already configured for the frontend. Before running backend, the backend relies on a set of generated word lists described below. 
 
-Run backend using Docker Compose:
+### Dependencies
+
+The word bank generator requires the `inflect` Python library to identify plural nouns.
+Backend testing uses `pytest` and `httpx` for running tests and testing API endpoints.
+
+Install all project dependencies using:
+
+```bash
+cd backend/
+pip install -r requirements.txt
+```
+
+### Run backend using Docker Compose:
 
 ```bash
 docker compose up --build
@@ -175,42 +133,33 @@ API documentation is automatically available at `http://localhost:8000/docs`.
 3. Build your API endpoints in `backend/main.py`
 4. Build your UI in the `frontend/src/` directory
 5. The frontend is configured to make requests to `http://localhost:8000`
+6. For ease of testing, wordle_game_routes.py has a print(target_word) in  create_wordle_board() that displays the target_word in terminal upon starting a game
 
-## Word List Generator
+## Technical Decisions
 
-The project includes a Python script that generates Wordle guess and answer banks using the `enable1.txt` word list. The script separates plural words into guessBank but not answerBank.
+### Word Banks
+Separate answer and guess dictionaries are used to ensure
+that valid guesses can include words that are not eligible
+to be selected as target answers.
 
-### Dependencies
+### Game State
+Each game is assigned a unique identifier and a user with the
+idea that it would be for future  
 
-The generator requires the `inflect` Python library to identify plural nouns.
+### Guess Evaluation
+The backend evaluates each letter using a two-pass approach
+to first handle correct letter placement and then repeated 
+letters to prevent incorrect yellow feedback.
 
-Install all project dependencies using:
+### Backend Architecture
+Game logic, word-bank operations, and API routes are separated
+to improve maintainability and testability.
 
-```bash
-cd backend/
-pip install -r requirements.txt
-```
+### Authentication
+- No user authentication. Supports anonymous users and only
+saves a user's scores when playing continuously.
+- Games are accessible through their unique ids and associated
+user that started the game.
 
-### Run script:
-from backend
-```bash
-cd wordBank/
-python filterEnable1List.py
-```
-
-### File Structure
-```
-wordBank/
-├── filterEnable1List.py
-├── enable1.txt
-├── GuessBank/
-│   ├── 5LetterWordGuesses.txt
-│   ├── 6LetterWordGuesses.txt
-│   ├── 7LetterWordGuesses.txt
-│   └── 8LetterWordGuesses.txt
-└── AnswerBank/
-    ├── 5LetterWordAnswers.txt
-    ├── 6LetterWordAnswers.txt
-    ├── 7LetterWordAnswers.txt
-    └── 8LetterWordAnswers.txt
-```
+### Data Storage
+- Simple in game memory storage that clears once the backend stops.

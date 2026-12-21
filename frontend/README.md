@@ -1,21 +1,25 @@
-# React + Vite
+# Wordle FrontEnd
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Technologies Used
 
-Currently, two official plugins are available:
+### Frontend
+- React
+- JavaScript
+- CSS
+- Vite
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Features
+- Configurable Word Length: Choose a target word length between 5 and 8 letters.
+- Interactive Keyboard: Submit guesses using either the on-screen keyboard or physical keyboard.
+- Guess Feedback: Letters are color-coded to indicate correct letters and positions.
+- Guess History: View previous guesses and their feedback.
+- Game Timer: Track how long it takes to solve the word.
+- Score Tracking: View wins and total games played.
+- Game Results: Displays a win or loss screen with the target word and current scores.
+- Session Management: Preserves game and user information across page refreshes using sessionStorage.
 
 ### Frontend Project Structure
+```
 frontend/
 ├── public/
 ├── src/
@@ -67,6 +71,7 @@ frontend/
 ├── package.json
 ├── README.md
 └── vite.config.js
+```
 
 Folder Organization
 - features/ – Feature-specific components, styles, and logic.
@@ -75,13 +80,24 @@ Folder Organization
     - home/ – Contains the homepage.
     - wordle-choice/ – Handles Wordle game mode selection.
 - services/ – Handles most communication with the backend API 
-    - wordle/hooks/useWordleGame handles wordle communication.
+    - wordle/hooks/useWordleGame handles game logic and communication.
 - App.jsx – Main application component.
 - config.js – Application configuration.
 - main.jsx – Application entry point.
 
-## Decisions
-- User Id can start empty or be reused from a past game. If the Id is stale, 
-the user id is deleted and recreated
-- If backend restarts, navigation from endscreen and wordle board still work,
-but all data saved is lost (like starting from a new user)
+## Design Decisions
+### User ID Management
+- Users are assigned a unique ID by the backend.
+- Existing user IDs can be reused across multiple games.
+- Previously stored user IDs are verified against the backend before reuse.
+- If a user ID is stale (the user no longer exists), it is removed from sessionStorage, allowing a new user to be created.
+
+### Session Management
+- Game and user information is stored in sessionStorage to preserve the current session across page refreshes.
+- Previous game information is cleared when entering game selection or exiting a game.
+- Users can start another game while retaining their existing user ID and scores.
+
+### API Communication
+- Shared API requests are organized in services/wordleApi.js.
+- Game-specific API communication and state management are handled within useWordleGame.js.
+- API errors are caught and handled by the components responsible for displaying the corresponding information.

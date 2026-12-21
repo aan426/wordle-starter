@@ -1,3 +1,9 @@
+## Technologies Used
+
+### Backend
+- Python
+- FastAPI
+
 ## Word List Generator
 
 The project includes a Python script that generates Wordle guess and answer banks using the `enable1.txt` word list. The script separates plural words into guessBank but not answerBank.
@@ -82,7 +88,26 @@ File / Directory	Responsibility
 - main.py – Initializes FastAPI, configures CORS, and registers API routers.
 - requirements.txt – Lists Python dependencies
 
-## Data Storage
+## Design Decisions
+
+### Word Banks
+Separate answer and guess dictionaries are used to ensure
+that valid guesses can include words that are not eligible
+to be selected as target answers.
+
+### Game State
+- Each game is assigned a unique identifier and a user_id to 
+track of users' scores and ensure the same user is logged-in 
+the whole session.
+
+### Guess Evaluation
+- The backend evaluates each letter using a two-pass approach 
+to first handle correctly placed letters and then repeated 
+letters to prevent incorrect yellow feedback.
+- Feedback is given in the form 0, 1, 2 for incorrect, wrong 
+place, and correct.
+
+### Data Storage
 - all_games = Stores WordleGame object index by game_id
 - all_users = Stores User object index by user_id
 

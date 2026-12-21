@@ -77,11 +77,6 @@ npm run dev
 
 The frontend will be available at `http://localhost:5173`.
 
-**Key files to modify:**
-- `frontend/src/App.jsx` - Main application component, start building your UI here
-- `frontend/src/App.css` - Application styles
-- Add new components in `frontend/src/components/` as needed
-
 ### Backend
 
 The backend is a FastAPI application with CORS already configured for the frontend. Before running backend, the backend relies on a set of generated word lists described below. 
@@ -120,10 +115,6 @@ docker compose down
 
 API documentation is automatically available at `http://localhost:8000/docs`.
 
-**Key files to modify:**
-- `backend/main.py` - Add your API endpoints here
-- `backend/requirements.txt` - Add any additional Python dependencies
-
 ### Development Workflow
 
 1. Start the backend with `docker compose up --build`
@@ -135,24 +126,6 @@ API documentation is automatically available at `http://localhost:8000/docs`.
 Un-comment to display the target_word in terminal upon starting a game
 
 ## Technical Decisions
-
-### Word Banks
-Separate answer and guess dictionaries are used to ensure
-that valid guesses can include words that are not eligible
-to be selected as target answers.
-
-### Game State
-Each game is assigned a unique identifier and a user_id to 
-track of users' scores and ensure the same user is logged-in 
-the whole session.
-
-### Guess Evaluation
-The backend evaluates each letter using a two-pass approach 
-to first handle correctly placed letters and then repeated 
-letters to prevent incorrect yellow feedback.
-
-Feedback is given in the form 0, 1, 2 for incorrect, wrong 
-place, and correct.
 
 ### Authentication
 - No user authentication. Supports anonymous users via unique id 

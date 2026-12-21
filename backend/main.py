@@ -15,6 +15,7 @@ from uuid import uuid4
 
 # import WordleGame class
 from models.wordle_game import WordleGame
+from models.user import User
 
 # use base_dir to access files instead of relative paths
 # BASE_DIR = Path(__file__).resolve().parent
@@ -41,22 +42,7 @@ app.add_middleware(
 
 # Moved WordleGame class
 
-class User:
-    def __init__(self):
-        self.win_score = 0
-        self.total_games = 0
-
-    def get_win_score(self):
-        return self.win_score
-
-    def incr_win_score(self):
-        self.win_score += 1
-
-    def get_total_games(self):
-        return self.total_games
-
-    def incr_total_games(self):
-        self.total_games += 1
+# Moved User class
 
 # Data Storage of all games [game_id, Game obj]
 all_games: dict[str, WordleGame] = {}
@@ -164,14 +150,13 @@ def verify_guess(guessRequest: WordleGuess):
         # game.set_is_finished(True)
         # game.win_status = True
         game.finish_game(won=True)
-        user.incr_win_score()
-        user.incr_total_games()
+        user.record_win()
 
     elif game.guesses_used >= game.target_len + 1:
         # game.set_is_finished(True)
         # game.win_status = False
         game.finish_game(won=False)
-        user.incr_total_games()
+        user.record_loss()
 
     return {"valid" : True, "result" : result, "win_status" : game.win_status}
 
@@ -294,6 +279,6 @@ def get_user_scores(user_id : str):
         )
 
     return {
-        "win_score": user.get_win_score(),
-        "total_games": user.get_total_games()
+        "win_score": user.win_score,
+        "total_games": user.total_games
     }

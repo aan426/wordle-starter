@@ -94,11 +94,11 @@ function useWordleGame(userInput, gameId, inputRefs, userId) {
 
             const data = await result.json();
             
-            console.log("Status:", result.status);
-            console.log("Response:", data);
-            console.log("Game ID:", gameId);
-            console.log("User ID:", userId);
-            console.log("Guess:", guess);
+            // console.log("Status:", result.status);
+            // console.log("Response:", data);
+            // console.log("Game ID:", gameId);
+            // console.log("User ID:", userId);
+            // console.log("Guess:", guess);
 
             if(!result.ok || !data.valid){
                 setError(data.message || data.detail || 'Invalid Guess');

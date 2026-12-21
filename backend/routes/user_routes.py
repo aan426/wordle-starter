@@ -36,7 +36,8 @@ def get_user_scores(user_id : str):
         "total_games": user.total_games
     }
 
-# delete user@app.delete("/api/wordle/user/{user_id}")
+# delete user
+@router.delete("/api/wordle/user/{user_id}")
 def delete_user(user_id: str):
     user = all_users.get(user_id)
 

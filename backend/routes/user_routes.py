@@ -20,6 +20,7 @@ def create_user():
         "total_games": 0
     }
 
+# Get user's scores
 @router.get("/api/wordle/score/{user_id}")
 def get_user_scores(user_id : str):
     user = all_users.get(user_id)
@@ -33,4 +34,20 @@ def get_user_scores(user_id : str):
     return {
         "win_score": user.win_score,
         "total_games": user.total_games
+    }
+
+# delete user@app.delete("/api/wordle/user/{user_id}")
+def delete_user(user_id: str):
+    user = all_users.get(user_id)
+
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    del all_users[user_id]
+
+    return {
+        "message": "User deleted successfully"
     }

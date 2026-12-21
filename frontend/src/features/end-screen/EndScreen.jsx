@@ -15,76 +15,120 @@ function EndScreen({ winStatus, gameId, userId }) {
     const [error, setError] = useState('');
     const navigate = useNavigate();
 
+    // useEffect(() => {
+    //     async function fetchTargetWord() {
+    //         setIsLoading(true);
+    //         setError('');
+    //         setTargetWord('');
+
+    //         try {
+    //             const response = await fetch(
+    //                 `${API_URL}/api/wordle/target-word/${gameId}/${userId}`
+    //             );
+                
+    //             const data = await response.json();
+                
+    //             if (!response.ok || !data.target_word) {
+    //                 throw new Error(data.detail || 'Unable to retrieve target word');
+    //             }
+
+    //             setTargetWord(data.target_word);
+
+    //         } catch (error) {
+    //             console.error(error);
+    //             setError(error.message);
+    //         } finally {
+    //             setIsLoading(false);
+    //         }
+    //     }
+
+    //     if (gameId) {
+    //         fetchTargetWord();
+    //     } else {
+    //         setError('Game does not exist');
+    //         setIsLoading(false);
+    //     }
+    // }, [gameId]);
+
+    // useEffect(() => {
+    //     async function getScores() {
+    //         if (!userId) return;
+
+    //         try {
+    //             setIsLoading(true);
+    //             setError('');
+
+    //             const response = await fetch(
+    //                 `${API_URL}/api/wordle/score/${userId}`
+    //             );
+
+    //             const data = await response.json();
+
+    //             if (!response.ok) {
+    //                 throw new Error(
+    //                     data.detail || 'Unable to retrieve scores'
+    //                 );
+    //             }
+
+    //             setWins(data.win_score);
+    //             setTotalGames(data.total_games);
+
+    //         } catch (err) {
+    //             console.error('Score retrieval error:', err);
+    //             setError(err.message);
+
+    //         } finally {
+    //             setIsLoading(false);
+    //         }
+    //     }
+
+    //     getScores();
+
+    // }, [userId]);
+
+    // Replacing two fetches into one Promise.all() so both calls run and complete b4 isLoading is set
     useEffect(() => {
-        async function fetchTargetWord() {
+        async function fetchEndScreenData() {
             setIsLoading(true);
             setError('');
-            setTargetWord('');
 
             try {
-                const response = await fetch(
-                    `${API_URL}/api/wordle/target-word/${gameId}/${userId}`
-                );
-                
-                const data = await response.json();
-                
-                if (!response.ok || !data.target_word) {
-                    throw new Error(data.detail || 'Unable to retrieve target word');
+                const [targetResponse, scoreResponse] = await Promise.all([
+                    fetch(`${API_URL}/api/wordle/target-word/${gameId}/${userId}`),
+                    fetch(`${API_URL}/api/wordle/score/${userId}`)
+                ]);
+
+                const targetData = await targetResponse.json();
+                const scoreData = await scoreResponse.json();
+
+                if (!targetResponse.ok) {
+                    throw new Error(targetData.detail || 'Unable to retrieve target word');
                 }
 
-                setTargetWord(data.target_word);
+                if (!scoreResponse.ok) {
+                    throw new Error(scoreData.detail || 'Unable to retrieve scores');
+                }
+
+                setTargetWord(targetData.target_word);
+                setWins(scoreData.win_score);
+                setTotalGames(scoreData.total_games);
 
             } catch (error) {
                 console.error(error);
                 setError(error.message);
+
             } finally {
                 setIsLoading(false);
             }
         }
 
-        if (gameId) {
-            fetchTargetWord();
+        if (gameId && userId) {
+            fetchEndScreenData();
         } else {
-            setError('Game does not exist');
-            setIsLoading(false);
-        }
-    }, [gameId]);
-
-    useEffect(() => {
-        async function getScores() {
-            if (!userId) return;
-
-            try {
-                setIsLoading(true);
-                setError('');
-
-                const response = await fetch(
-                    `${API_URL}/api/wordle/score/${userId}`
-                );
-
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(
-                        data.detail || 'Unable to retrieve scores'
-                    );
-                }
-
-                setWins(data.win_score);
-                setTotalGames(data.total_games);
-
-            } catch (err) {
-                console.error('Score retrieval error:', err);
-                setError(err.message);
-
-            } finally {
-                setIsLoading(false);
-            }
+            setError('Game or user does not exist');
         }
 
-        getScores();
-
-    }, [userId]);
+    }, [gameId, userId]);
 
     if (isLoading) {
         return <div className="wordle-score">Loading scores...</div>;
@@ -105,21 +149,45 @@ function EndScreen({ winStatus, gameId, userId }) {
                     method: 'DELETE'
                 }
             );
-            const data = await response.json();
+            const gameDelResponse = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.detail || 'Unable to retrieve target word');
+                throw new Error(gameDelResponse.detail || 'Unable to retrieve target word');
+            }
+
+            // sessionStorage.removeItem('gameId');
+            // sessionStorage.removeItem('userInput');
+            // if(saveUser){
+            //     navigate(destination);
+            // }
+            // else{
+            //     sessionStorage.removeItem('userId');
+            //     navigate(destination);
+            // }
+            // If exiting, also delete the user
+            if (!saveUser) {
+                const userResponse = await fetch(
+                    `${API_URL}/api/wordle/user/${userId}`,
+                    {
+                        method: 'DELETE'
+                    }
+                );
+
+                const userData = await userResponse.json();
+
+                if (!userResponse.ok) {
+                    throw new Error(userData.detail || 'Unable to delete user');
+                }
             }
 
             sessionStorage.removeItem('gameId');
             sessionStorage.removeItem('userInput');
-            if(saveUser){
-                navigate(destination);
-            }
-            else{
+            if (!saveUser) {
                 sessionStorage.removeItem('userId');
-                navigate(destination);
             }
+
+            navigate(destination);
+
         } catch (error) {
             console.error(error);
             setError(error.message || 'Something went wrong. Please try again');

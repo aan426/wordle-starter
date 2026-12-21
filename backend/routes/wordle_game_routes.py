@@ -21,11 +21,13 @@ class WordleRequest(BaseModel):
     user_input: int = Field(ge=5, le=8)
     user_id: str | None = None
 
-
 class WordleGuess(BaseModel):
     game_id: str
     user_id: str
     guess: str
+
+
+# End points:
 
 # Create a new game object
 @router.post("/api/wordle/game")

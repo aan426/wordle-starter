@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'; //access to any state passed dur
 import { useRef, useEffect } from 'react'; //useRef allows for automatic cursor movement
 //useState --> rerend, useRef --> keep track of things without needing to rerender
 //useEffect perform this operation once you've updated/rerendered the component (ex: called a set useState)
-import './WordleBoard.css';
+import './styles/WordleBoard.css';
 import WordleRow from './components/WordleRow.jsx';
 import useWordleGame from './hooks/useWordleGame.jsx';
 import EndScreen from '../end-screen/EndScreen.jsx';

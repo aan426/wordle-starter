@@ -1,5 +1,5 @@
 // Component to generate the on screen keyboard
-import './WordleKeyBoard.css';
+import '../styles/WordleKeyBoard.css';
 
 function WordleKeyBoard({
     onLetterInput,

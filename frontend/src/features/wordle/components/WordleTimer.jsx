@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import './WordleTimer.css';
+import '../styles/WordleTimer.css';
 
 function WordleTimer({ gameId, isFinished }) {
     const [elapsed, setElapsed] = useState(0);

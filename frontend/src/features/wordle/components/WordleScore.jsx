@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { API_URL } from '../../../config';
-import './WordleScore.css';
+import '../styles/WordleScore.css';
 
 function WordleScore({ userId }) {
     const [wins, setWins] = useState(0);

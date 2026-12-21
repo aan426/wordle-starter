@@ -3,23 +3,21 @@
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-
-# moved to services
-# import random
-# from pathlib import Path
-from services.word_bank_services import is_valid_guess
-from services.game_services import calculate_guess_result
-
 from pydantic import BaseModel, Field
 from uuid import uuid4
 
-# import WordleGame class
+# Methods from services/
+from services.word_bank_services import is_valid_guess
+from services.game_services import (
+    calculate_guess_result,
+    validate_game_access
+)
+
+# import classes from models/
 from models.wordle_game import WordleGame
 from models.user import User
 
-# use base_dir to access files instead of relative paths
-# BASE_DIR = Path(__file__).resolve().parent
-
+# Schema
 class WordleRequest(BaseModel):
     user_input: int = Field(ge=5, le=8) # tells FastAPI to expect JSON { "user_input": 5 }, auto converts to int and validates it as an integer
     user_id: str | None = None # Optional only for creating a new game
@@ -40,14 +38,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Moved WordleGame class
-
-# Moved User class
 
 # Data Storage of all games [game_id, Game obj]
 all_games: dict[str, WordleGame] = {}
 # Data Storage for all users [user_id, User obj]
 all_users: dict[str, User] = {}
+
+# Routes:
 
 # Create a new game object
 @app.post("/api/wordle/game")
@@ -71,7 +68,6 @@ def create_wordle_board(request: WordleRequest):
             detail="Guess must be exactly 5-8 letters long"
         )
     game = WordleGame(word_len, user_id)
-    # game.initialize_board()
     
     print(game.target_word) # for testing purpose, this is left in
 
@@ -90,71 +86,46 @@ def verify_guess(guessRequest: WordleGuess):
     user = all_users.get(user_id)
     game = all_games.get(game_id)
 
-    if game is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Game not found"
-        )
-    if user is None:
-        raise HTTPException(
-            status_code=404,
-            detail="User not found"
-        )
+    # if game is None:
+    #     raise HTTPException(
+    #         status_code=404,
+    #         detail="Game not found"
+    #     )
+    # if user is None:
+    #     raise HTTPException(
+    #         status_code=404,
+    #         detail="User not found"
+    #     )
+    # if game.user_id != user_id:
+    #     raise HTTPException(
+    #         status_code=403,
+    #         detail="Invalid user"
+    #     )
+    validate_game_access(game, user, user_id)
     if game.is_finished:
         raise HTTPException(
             status_code=403,
             detail="Game already completed"
         )
-    if game.user_id != user_id:
-        raise HTTPException(
-            status_code=403,
-            detail="Invalid user"
-        )
     
-    # if user_guess not in game.guess_bank:
-    #     return {"valid": False}
+    
     target_word = game.target_word
     valid_guess = is_valid_guess(game.target_len, user_guess, target_word)
     if not valid_guess:
         return {"valid": False}
-    
-    # freq_map_copy = game.freq_map.copy()
-
-    # result = [0] * len(target_word) 
-
-    # # Match all correct values first
-    # for index, char in enumerate(user_guess):
-    #     if user_guess[index] == target_word[index]:
-    #         result[index] = 2
-    #         freq_map_copy[char] -= 1
-
-    # for index, char in enumerate(user_guess):
-    #     if result[index] == 0 and freq_map_copy.get(char, 0) > 0:
-    #         result[index] = 1
-    #         freq_map_copy[char] -= 1
 
     result = calculate_guess_result(
         user_guess,
         target_word
     )
-        
-    # game.incr_guesses_used() # now automatically handled
 
-    # game.guess_history.append({
-    #     "guess": user_guess,
-    #     "result": result
-    # })
     game.add_guess(user_guess, result)
 
     if user_guess == target_word:
-        # game.set_is_finished(True)
-        # game.win_status = True
         game.finish_game(won=True)
         user.record_win()
 
     elif game.guesses_used >= game.target_len + 1:
-        # game.set_is_finished(True)
-        # game.win_status = False
         game.finish_game(won=False)
         user.record_loss()
 
@@ -167,21 +138,23 @@ def get_game_state(game_id: str, user_id: str):
     user = all_users.get(user_id)
     game = all_games.get(game_id)
 
-    if game is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Game not found"
-        )
-    if user is None:
-        raise HTTPException(
-            status_code=404,
-            detail="User not found"
-        )
-    if game.user_id != user_id:
-        raise HTTPException(
-            status_code=403,
-            detail="Invalid user"
-        )
+    # if game is None:
+    #     raise HTTPException(
+    #         status_code=404,
+    #         detail="Game not found"
+    #     )
+    # if user is None:
+    #     raise HTTPException(
+    #         status_code=404,
+    #         detail="User not found"
+    #     )
+    # if game.user_id != user_id:
+    #     raise HTTPException(
+    #         status_code=403,
+    #         detail="Invalid user"
+    #     )
+    validate_game_access(game, user, user_id)
+    
 
     return {
         "game_id": game_id,
@@ -199,21 +172,23 @@ def get_target_word(game_id: str, user_id: str):
     user = all_users.get(user_id)
     game = all_games.get(game_id)
 
-    if game is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Game not found"
-        )
-    if user is None:
-        raise HTTPException(
-            status_code=404,
-            detail="User not found"
-        )
-    if game.user_id != user_id:
-        raise HTTPException(
-            status_code=403,
-            detail="Invalid user"
-        )
+    # if game is None:
+    #     raise HTTPException(
+    #         status_code=404,
+    #         detail="Game not found"
+    #     )
+    # if user is None:
+    #     raise HTTPException(
+    #         status_code=404,
+    #         detail="User not found"
+    #     )
+    # if game.user_id != user_id:
+    #     raise HTTPException(
+    #         status_code=403,
+    #         detail="Invalid user"
+    #     )
+    validate_game_access(game, user, user_id)
+
     if not game.is_finished:
         raise HTTPException(
             status_code=403,
@@ -227,21 +202,22 @@ def delete_game(game_id: str, user_id: str):
     user = all_users.get(user_id)
     game = all_games.get(game_id)
 
-    if game is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Game not found"
-        )
-    if user is None:
-        raise HTTPException(
-            status_code=404,
-            detail="User not found"
-        )
-    if game.user_id != user_id:
-        raise HTTPException(
-            status_code=403,
-            detail="Invalid user"
-        )
+    # if game is None:
+    #     raise HTTPException(
+    #         status_code=404,
+    #         detail="Game not found"
+    #     )
+    # if user is None:
+    #     raise HTTPException(
+    #         status_code=404,
+    #         detail="User not found"
+    #     )
+    # if game.user_id != user_id:
+    #     raise HTTPException(
+    #         status_code=403,
+    #         detail="Invalid user"
+    #     )
+    validate_game_access(game, user, user_id)
 
     if not game.is_finished:
         raise HTTPException(

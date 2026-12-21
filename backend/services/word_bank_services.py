@@ -2,6 +2,7 @@ from pathlib import Path
 from functools import lru_cache
 import random
 
+# use base_dir to access files instead of relative paths
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Cache database once per session

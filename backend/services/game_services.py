@@ -1,4 +1,7 @@
 from collections import Counter
+from fastapi import HTTPException
+from models.wordle_game import WordleGame
+from models.user import User
 
 
 def calculate_guess_result(
@@ -21,3 +24,20 @@ def calculate_guess_result(
             freq_map[char] -= 1
 
     return result
+
+def validate_game_access(game: WordleGame, user: User, user_id: str) -> None:
+    if game is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Game not found"
+        )
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+    if game.user_id != user_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid user"
+        )

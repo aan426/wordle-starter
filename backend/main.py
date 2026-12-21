@@ -7,22 +7,20 @@ from fastapi.middleware.cors import CORSMiddleware
 # moved to services
 # import random
 # from pathlib import Path
-from services.word_bank_services import (
-    get_random_answer,
-    is_valid_guess
-)
+from services.word_bank_services import is_valid_guess
 from services.game_services import calculate_guess_result
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from uuid import uuid4
-from collections import Counter
 
+# import WordleGame class
+from models.wordle_game import WordleGame
 
 # use base_dir to access files instead of relative paths
 # BASE_DIR = Path(__file__).resolve().parent
 
 class WordleRequest(BaseModel):
-    user_input: int # tells FastAPI to expect JSON { "user_input": 5 }, auto converts to int and validates it as an integer
+    user_input: int = Field(ge=5, le=8) # tells FastAPI to expect JSON { "user_input": 5 }, auto converts to int and validates it as an integer
     user_id: str | None = None # Optional only for creating a new game
 
 class WordleGuess(BaseModel):
@@ -41,62 +39,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Class for storing target word and guess bank
-class WordleGame:
-    def __init__(self, target_len: int, user_id: str):
-        self.target_len = target_len
-        self.target_word = get_random_answer(target_len)
-        self.freq_map = Counter(self.target_word)
-
-        self.is_finished = False
-        self.win_status = False
-        self.guesses_used = 0
-        self.guess_history = []
-        self.user_id = user_id
-
-    # Todo: think about caching
-    # def initialize_board(self):
-    #     answer_file_path = BASE_DIR / "wordBank" / "AnswerBank" / f"{self.target_len}LetterWordAnswers.txt"
-    #     if not answer_file_path.exists():
-    #         raise FileNotFoundError(f"Answer bank not found: {answer_file_path}")
-        
-    #     with open(answer_file_path, "r") as ans_file:
-    #         answer_bank = [word.strip().upper() for word in ans_file]
-
-    #     if not answer_bank:
-    #         raise ValueError("Answer bank is empty")
-    
-    #     self.target_word = random.choice(answer_bank).upper()
-
-    #     guess_file_path = BASE_DIR / "wordBank" / "GuessBank" / f"{self.target_len}LetterWordGuesses.txt"
-    #     if not guess_file_path.exists():
-    #         raise FileNotFoundError(f"Guess bank not found: {guess_file_path}")
-        
-    #     with open(guess_file_path, "r") as guess_file:
-    #         self.guess_bank = {word.strip().upper() for word in guess_file}
-
-    #     if not self.guess_bank:
-    #         raise ValueError("Answer bank is empty")
-        
-    #     # incase target word isn't in guess word bank
-    #     self.guess_bank.add(self.target_word)
-
-    #     self.freq_map = Counter(self.target_word)
-
-    def get_target_word(self):
-        return self.target_word
-
-    def get_is_finished(self):
-        return self.is_finished
-
-    def set_is_finished(self, is_finished: bool):
-        self.is_finished = is_finished
-
-    def get_guesses_used(self):
-        return self.guesses_used
-    
-    def incr_guesses_used(self):
-        self.guesses_used += 1
+# Moved WordleGame class
 
 class User:
     def __init__(self):
@@ -184,7 +127,7 @@ def verify_guess(guessRequest: WordleGuess):
     
     # if user_guess not in game.guess_bank:
     #     return {"valid": False}
-    target_word = game.get_target_word()
+    target_word = game.target_word
     valid_guess = is_valid_guess(game.target_len, user_guess, target_word)
     if not valid_guess:
         return {"valid": False}
@@ -206,25 +149,28 @@ def verify_guess(guessRequest: WordleGuess):
 
     result = calculate_guess_result(
         user_guess,
-        game.target_word
+        target_word
     )
         
-    game.incr_guesses_used()
+    # game.incr_guesses_used() # now automatically handled
 
-    game.guess_history.append({
-        "guess": user_guess,
-        "result": result
-    })
+    # game.guess_history.append({
+    #     "guess": user_guess,
+    #     "result": result
+    # })
+    game.add_guess(user_guess, result)
 
     if user_guess == target_word:
-        game.set_is_finished(True)
-        game.win_status = True
+        # game.set_is_finished(True)
+        # game.win_status = True
+        game.finish_game(won=True)
         user.incr_win_score()
         user.incr_total_games()
 
-    elif game.get_guesses_used() >= game.target_len + 1:
-        game.set_is_finished(True)
-        game.win_status = False
+    elif game.guesses_used >= game.target_len + 1:
+        # game.set_is_finished(True)
+        # game.win_status = False
+        game.finish_game(won=False)
         user.incr_total_games()
 
     return {"valid" : True, "result" : result, "win_status" : game.win_status}
@@ -288,7 +234,7 @@ def get_target_word(game_id: str, user_id: str):
             status_code=403,
             detail="Game not completed"
         )
-    return {"target_word" : game.get_target_word()}
+    return {"target_word" : game.target_word}
 
 # Delete game by game_id and user_id
 @app.delete("/api/wordle/game/{game_id}/{user_id}")

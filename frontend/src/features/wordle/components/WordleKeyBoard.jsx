@@ -37,9 +37,17 @@ function WordleKeyBoard({
                 ? userInput - 1
                 : lastFilledIndex;
                 
-            inputRefs.current[
-                currentRow * userInput + targetIndex
-            ]?.focus();
+            // Keep focus within the current row
+            if(targetIndex + 1 < userInput){
+                inputRefs.current[
+                    currentRow * userInput + targetIndex + 1
+                ]?.focus();
+            }
+            else{
+                inputRefs.current[
+                    currentRow * userInput + targetIndex
+                ]?.focus();
+            }
         }
         else if(key === 'BACKSPACE'){
             const lastFilledIndex = board[currentRow].findLastIndex(

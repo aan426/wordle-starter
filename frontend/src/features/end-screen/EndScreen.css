@@ -3,7 +3,7 @@
 }
 
 .lost{
-    color: red;
+    color: rgb(255, 77, 77);
 }
 
 .buttons {
@@ -26,13 +26,13 @@
     width: fit-content;
     border: none;
     border-radius: 6px;
-    background-color: #555;
+    background-color: #acacac;
     color: white;
     cursor: pointer;
 }
 
 .back-button-end:hover {
-    background-color: #333;
+    background-color: #555555;
 }
 
 .again-button {
@@ -52,4 +52,13 @@
 .scores{
     color: rgb(255, 174, 0);
     font-size: 18px;
+}
+
+.play-again{
+    font-size: 24px;
+
+}
+
+.end-screen-modal{
+    background-color: rgb(236, 236, 236);
 }

@@ -113,7 +113,7 @@ function EndScreen({ winStatus, gameId, userId }) {
                     Wins: {wins}<br />
                     Total Games: {totalGames}
                 </p>
-                <p>Want to play again?</p>
+                <p className="play-again">Want to play again?</p>
                 <p>(exiting will reset your score)</p>
 
                 <div className="buttons">

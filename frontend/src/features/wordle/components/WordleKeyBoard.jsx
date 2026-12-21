@@ -68,9 +68,16 @@ function WordleKeyBoard({
             onLetterInput(currentRow, targetIndex, key);
 
             // Keep focus within the current row
-            inputRefs.current[
-                currentRow * userInput + targetIndex
-            ]?.focus();
+            if(targetIndex + 1 < userInput){
+                inputRefs.current[
+                    currentRow * userInput + targetIndex + 1
+                ]?.focus();
+            }
+            else{
+                inputRefs.current[
+                    currentRow * userInput + targetIndex
+                ]?.focus();
+            }
         }
     }
 

@@ -11,8 +11,10 @@ function HomePage() {
                 <div className="welcome-content">
                     <h1>Welcome to Infinite Wordle!</h1>
                     <p>Infinite Wordle is a fun twist on the classic word-guessing game.</p>
-                    <p> Pick the word length (5-8 letters) and begin Guessing. 
-                        How fast you can guess the hidden word?</p>
+                    <p> Pick the word length (5-8 letters) and begin Guessing. <br />
+                        How fast you can guess the hidden word? <br />
+                        How many times?
+                    </p>
                     <p>Click the start button to begin!</p>
 
                 </div> 

@@ -1,6 +1,7 @@
+// Get and display ScoreBoard
 import { useState, useEffect } from 'react';
-import { API_URL } from '../../../config';
 import '../styles/WordleScore.css';
+import { getUserScore } from '../../../services/wordleApi';
 
 function WordleScore({ userId }) {
     const [wins, setWins] = useState(0);
@@ -15,20 +16,10 @@ function WordleScore({ userId }) {
                 setIsLoading(true);
                 setError('');
 
-                const response = await fetch(
-                    `${API_URL}/api/wordle/score/${userId}`
-                );
+                const data = await getUserScore(userId);
 
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(
-                        data.detail || 'Unable to retrieve scores'
-                    );
-                }
-
-                setWins(data.win_score);
-                setTotalGames(data.total_games);
+                setWins(data.wins);
+                setTotalGames(data.totalGames);
 
             } catch (err) {
                 console.error('Score retrieval error:', err);

@@ -113,7 +113,7 @@ function WordleKeyBoard({
                                     : ''
                             }`}
                             key={key}
-                            disabled={isDisabled} //prevents button from being pushed if disabled
+                            disabled={isDisabled}
                             onClick={() => handleKeyPress(key)}
                         >
                             {key === 'BACKSPACE' ? '⌫' : key}

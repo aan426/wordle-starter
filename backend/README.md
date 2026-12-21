@@ -18,6 +18,9 @@ Some simple tests to ensure backend is working properly
 cd backend/
 python -m pytest
 ```
+### Backend Architecture
+Game logic, word-bank operations, and API routes are separated 
+to improve maintainability and testability.
 
 ### Basic File Structure
 ```

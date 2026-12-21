@@ -53,9 +53,7 @@ In our version of Wordle, there are 2 key differences from the original:
     - Free Source for wordBank: https://github.com/dolph/dictionary/blob/master/enable1.txt
 ---
 
-## Getting Started
-
-This repository includes boilerplate code to help you get started quickly.
+## SetUp
 
 ### Basic Project Structure
 Detailed structures on specified ReadMes
@@ -133,7 +131,8 @@ API documentation is automatically available at `http://localhost:8000/docs`.
 3. Build your API endpoints in `backend/main.py`
 4. Build your UI in the `frontend/src/` directory
 5. The frontend is configured to make requests to `http://localhost:8000`
-6. For ease of testing, wordle_game_routes.py has a print(target_word) in  create_wordle_board() that displays the target_word in terminal upon starting a game
+6. For ease of testing, wordle_game_routes.py has a # print(game.target_word) in create_wordle_board(). 
+Un-comment to display the target_word in terminal upon starting a game
 
 ## Technical Decisions
 
@@ -143,23 +142,25 @@ that valid guesses can include words that are not eligible
 to be selected as target answers.
 
 ### Game State
-Each game is assigned a unique identifier and a user with the
-idea that it would be for future  
+Each game is assigned a unique identifier and a user_id to 
+track of users' scores and ensure the same user is logged-in 
+the whole session.
 
 ### Guess Evaluation
-The backend evaluates each letter using a two-pass approach
-to first handle correct letter placement and then repeated 
+The backend evaluates each letter using a two-pass approach 
+to first handle correctly placed letters and then repeated 
 letters to prevent incorrect yellow feedback.
 
-### Backend Architecture
-Game logic, word-bank operations, and API routes are separated
-to improve maintainability and testability.
+Feedback is given in the form 0, 1, 2 for incorrect, wrong 
+place, and correct.
 
 ### Authentication
-- No user authentication. Supports anonymous users and only
-saves a user's scores when playing continuously.
-- Games are accessible through their unique ids and associated
+- No user authentication. Supports anonymous users via unique id 
+and only saves a user's scores when they play continuously.
+- Games are accessible through their unique ids and associated 
 user that started the game.
 
 ### Data Storage
 - Simple in game memory storage that clears once the backend stops.
+- Frontend uses sessionStorage that clears any lingering data at the
+start and end of every game.

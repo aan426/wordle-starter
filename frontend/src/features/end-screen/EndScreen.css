@@ -47,7 +47,6 @@
 
 .again-button:hover {
     background-color: #6bb0d9;
-    transform: translateY(-3px);
 }
 
 .scores{

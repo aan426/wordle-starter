@@ -21,13 +21,13 @@ function WordleRow({
         ? userInput - 1
         : firstFreeCol;
     return (
-        <div //Moved whole dive from WordleBoard
+        <div
             className="wordle-row" 
             style={{
-                gridTemplateColumns: `repeat(${userInput}, 1fr)` //dynamic col display -> ex: repeat(6, 1fr) means 6 equally sized columns
+                gridTemplateColumns: `repeat(${userInput}, 1fr)` //dynamic col display
             }}
         >
-            {rowLetters.map((letter, colIndex) => ( //loops through each row -> sets each box in the row as an input
+            {rowLetters.map((letter, colIndex) => ( //loops through each row -> sets each box in the row as a LetterBox
                 <LetterBox //pass over only necessary info
                     key={colIndex}
                     letter={letter}

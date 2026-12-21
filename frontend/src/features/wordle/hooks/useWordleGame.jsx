@@ -1,7 +1,5 @@
-import { useState, useEffect } from 'react'; //useRef allows for automatic cursor movement
-// import EndScreen from './EndScreen';
-
-import { API_URL } from '../../../config'; //now from config file
+import { useState, useEffect } from 'react';
+import { API_URL } from '../../../config'; //API_URL from config file
 
 // Storing Game Logic
 function useWordleGame(userInput, gameId, inputRefs, userId) {
@@ -25,7 +23,7 @@ function useWordleGame(userInput, gameId, inputRefs, userId) {
 
     function handleLetterInput(rowIndex, colIndex, value) {
         //limit to adding letters only
-        const letter = value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 1); //replace() remove if not a letter, toUpperCase, slice() 1 character is stored
+        const letter = value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 1); //remove if not a letter, toUpperCase, slice() 1 character is stored
 
         //Need a copy to update board state
         const updatedBoard = [...board];
@@ -37,7 +35,7 @@ function useWordleGame(userInput, gameId, inputRefs, userId) {
 
         //moves focus to next box (if possible) if a letter was entered
         if (letter && colIndex < userInput - 1) {
-            inputRefs.current[rowIndex * userInput + colIndex + 1]?.focus(); //.focus is a DOM method that allows a user to interact with an element without clicking on it. if the next input reference exists, .focus() says to the browser to move the cursor there
+            inputRefs.current[rowIndex * userInput + colIndex + 1]?.focus(); 
         }
     }
 
@@ -124,7 +122,6 @@ function useWordleGame(userInput, gameId, inputRefs, userId) {
         }
 
         if(winStatus){
-            // setWinStatus(true);
             setShowEndScreen(true);
             return;
         }
@@ -167,9 +164,6 @@ function useWordleGame(userInput, gameId, inputRefs, userId) {
                     inputLength < 5 || inputLength > 8) {
                     throw new Error('Invalid game configuration.');
                 }
-
-                // setUserInput(inputLength);
-                // setUserId(data.user_id);
 
                 // Reconstruct / Initialize empty board
                 const restoredBoard = Array.from(

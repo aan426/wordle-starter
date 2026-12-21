@@ -3,7 +3,7 @@ from fastapi import HTTPException
 from models.wordle_game import WordleGame
 from models.user import User
 
-
+# Generate the result []
 def calculate_guess_result(
     guess: str,
     target_word: str
@@ -25,6 +25,7 @@ def calculate_guess_result(
 
     return result
 
+# Ensure the user and game is valid
 def validate_game_access(game: WordleGame, user: User, user_id: str) -> None:
     if game is None:
         raise HTTPException(

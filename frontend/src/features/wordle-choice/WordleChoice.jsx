@@ -19,6 +19,7 @@ function WordleChoice() {
   const isValid = Number(userInput) >= 5 && Number(userInput) <= 8;
   const canBegin = isValid && !isCheckingUser && (!userId || isUserVerified) && !isCreatingGame;
   
+  // Check if user exists
   useEffect(() => {
     async function checkUser() {
         if (!userId) {

@@ -70,11 +70,18 @@ frontend/
 
 Folder Organization
 - features/ – Feature-specific components, styles, and logic.
-- end-screen/ – Displays the end-of-game screen.
-- wordle/ – Contains the main Wordle game, including reusable components, custom hooks, and styles.
-- home/ – Contains the homepage.
-- wordle-choice/ – Handles Wordle game mode selection.
-- services/ – Handles communication with the backend API.
+    - end-screen/ – Displays the end-of-game screen.
+    - wordle/ – Contains the main Wordle game, including reusable components, custom hooks, and styles.
+    - home/ – Contains the homepage.
+    - wordle-choice/ – Handles Wordle game mode selection.
+- services/ – Handles most communication with the backend API 
+    - wordle/hooks/useWordleGame handles wordle communication.
 - App.jsx – Main application component.
 - config.js – Application configuration.
 - main.jsx – Application entry point.
+
+## Decisions
+- User Id can start empty or be reused from a past game. If the Id is stale, 
+the user id is deleted and recreated
+- If backend restarts, navigation from endscreen and wordle board still work,
+but all data saved is lost (like starting from a new user)

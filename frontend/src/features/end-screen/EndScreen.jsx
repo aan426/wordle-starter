@@ -4,7 +4,12 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from 'react';
 import './EndScreen.css';
 
-import { API_URL } from '../../config'; //now from config file
+import {
+    getTargetWord,
+    getUserScore,
+    deleteWordleGame,
+    deleteWordleUser
+} from '../../services/wordleApi';
 
 function EndScreen({ winStatus, gameId, userId }) {
     const [targetWord, setTargetWord] = useState('');
@@ -15,32 +20,21 @@ function EndScreen({ winStatus, gameId, userId }) {
     const [error, setError] = useState('');
     const navigate = useNavigate();
 
-    // Replacing two fetches into one Promise.all() so both calls run and complete b4 isLoading is set
+    // Replacing two fetches into one Promise.all(), moved api calls to wordleApi.js
     useEffect(() => {
         async function fetchEndScreenData() {
             setIsLoading(true);
             setError('');
 
             try {
-                const [targetResponse, scoreResponse] = await Promise.all([
-                    fetch(`${API_URL}/api/wordle/target-word/${gameId}/${userId}`),
-                    fetch(`${API_URL}/api/wordle/score/${userId}`)
+                const [targetWordData, scoreData] = await Promise.all([
+                    getTargetWord(gameId, userId),
+                    getUserScore(userId)
                 ]);
 
-                const targetData = await targetResponse.json();
-                const scoreData = await scoreResponse.json();
-
-                if (!targetResponse.ok) {
-                    throw new Error(targetData.detail || 'Unable to retrieve target word');
-                }
-
-                if (!scoreResponse.ok) {
-                    throw new Error(scoreData.detail || 'Unable to retrieve scores');
-                }
-
-                setTargetWord(targetData.target_word);
-                setWins(scoreData.win_score);
-                setTotalGames(scoreData.total_games);
+                setTargetWord(targetWordData);
+                setWins(scoreData.wins);
+                setTotalGames(scoreData.totalGames);
 
             } catch (error) {
                 console.error(error);
@@ -69,55 +63,36 @@ function EndScreen({ winStatus, gameId, userId }) {
 
     async function deleteGame(destination, saveUser) {
         if (isDeleting) return;
+
         setIsDeleting(true);
+        setError('');
 
         try {
-            const response = await fetch(
-                `${API_URL}/api/wordle/game/${gameId}/${userId}`,
-                {
-                    method: 'DELETE'
-                }
-            );
-            const gameDelResponse = await response.json();
-
-            if (!response.ok) {
-                throw new Error(gameDelResponse.detail || 'Unable to retrieve target word');
-            }
+            await deleteWordleGame(gameId, userId);
 
             // If exiting, also delete the user
             if (!saveUser) {
-                const userResponse = await fetch(
-                    `${API_URL}/api/wordle/user/${userId}`,
-                    {
-                        method: 'DELETE'
-                    }
-                );
-
-                const userData = await userResponse.json();
-
-                if (!userResponse.ok) {
-                    throw new Error(userData.detail || 'Unable to delete user');
-                }
+                await deleteWordleUser(userId);
             }
 
             sessionStorage.removeItem('gameId');
             sessionStorage.removeItem('userInput');
+
             if (!saveUser) {
                 sessionStorage.removeItem('userId');
             }
 
-            navigate(destination);
 
         } catch (error) {
             console.error(error);
             setError(error.message || 'Something went wrong. Please try again');
-            
+
         } finally {
             setIsDeleting(false);
+            navigate(destination);
         }
-
-        
     }
+
 
     return (
         <div className="end-screen-overlay">

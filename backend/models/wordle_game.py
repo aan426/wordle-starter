@@ -8,15 +8,14 @@ class WordleGame:
 
         self._is_finished = False
         self._win_status = False
-        # self._guesses_used = 0
         self._guess_history = []
 
         self._user_id = user_id
 
-    # Fields we want to read only or specifically handle change
+    # Fields we want to read only / specifically handle change
     @property
     def guesses_used(self) -> int:
-        # Derive guesses-used from history --> not get out of sync
+        # Derive guesses-used from history
         return len(self._guess_history)
 
     @property
@@ -37,13 +36,12 @@ class WordleGame:
 
     @property
     def guess_history(self) -> list:
-        return self._guess_history.copy() # returns copy to prevent outside manipulation
+        return self._guess_history.copy() # returns copy to prevent manipulation
 
     @property
     def user_id(self) -> str:
         return self._user_id
 
-    # State modification methods
 
     def add_guess(self, guess: str, result: list[int]) -> None:
         if self._is_finished:

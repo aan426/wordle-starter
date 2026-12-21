@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
 
-//All the parameters are called props
 function LetterBox({
     letter,
     rowIndex,
     colIndex,
     firstFreeCol,
-    isActive, //replacement for currentRow because letter box just needs to know if it's active
+    isActive, //replacement for currentRow, letter box just needs to know if it's active
     result, //letter box only needs to know its own result
     boxSize,
     inputRef, //letter box only needs to know its own ref
@@ -41,7 +40,7 @@ function LetterBox({
             } ${
                 result !== undefined ? 'flipping' : ''
             } ${
-                colIndex !== firstFreeCol ? 'no-click' : ''
+                colIndex !== firstFreeCol ? 'no-click' : '' 
             }`}
             type="text"
             maxLength="1"

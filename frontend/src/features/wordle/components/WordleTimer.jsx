@@ -1,3 +1,4 @@
+//Set Up and display timer
 import { useState, useEffect } from 'react';
 import '../styles/WordleTimer.css';
 

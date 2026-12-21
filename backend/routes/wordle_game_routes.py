@@ -35,7 +35,7 @@ def create_wordle_board(request: WordleRequest):
     user_id = request.user_id
 
     if user_id:
-        if user_id not in all_users: # stale user id or can't be a value that's not in the dictionary
+        if user_id not in all_users: # stale user id or can't be a value that's not in all_users
             raise HTTPException(
                 status_code=404,
                 detail="User not found"
@@ -47,7 +47,7 @@ def create_wordle_board(request: WordleRequest):
     word_len = request.user_input # word len enforced by schema
     game = WordleGame(word_len, user_id)
     
-    print(game.target_word) # for testing purpose, this is left in
+    # print(game.target_word) # for testing purpose
 
     game_id = str(uuid4())
     all_games[game_id] = game

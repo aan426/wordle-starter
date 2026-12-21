@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom'; //access to any state passed during navigation
-import { useRef, useEffect } from 'react'; //useRef allows for automatic cursor movement
-//useState --> rerend, useRef --> keep track of things without needing to rerender
-//useEffect perform this operation once you've updated/rerendered the component (ex: called a set useState)
+import { useRef, useEffect } from 'react'; //useRef used for automatic cursor movement
+
 import './styles/WordleBoard.css';
 import WordleRow from './components/WordleRow.jsx';
 import useWordleGame from './hooks/useWordleGame.jsx';
@@ -19,7 +18,7 @@ function WordleBoard() {
     const boxSize = userInput <= 6 ? 75 : 60;
     const navigate = useNavigate();
 
-    // Moved all game logic to useWordleGame.jsx, all useStates variables are now managed by it
+    // Game logic in useWordleGame.jsx
     const {
         board, 
         currentRow,
@@ -42,7 +41,7 @@ function WordleBoard() {
         if (!isRestoring && currentRow <= userInput && !showEndScreen) {
             inputRefs.current[currentRow * userInput]?.focus();
         }
-    }, [currentRow, isRestoring, showEndScreen, userInput]); // says which variable update triggers the operation
+    }, [currentRow, isRestoring, showEndScreen, userInput]);
 
     // Initialize timer when game starts / refreshes
     useEffect(() => {
@@ -129,12 +128,12 @@ function WordleBoard() {
                     className="wordle-board-container"
                     // dynamically change box size for user input
                     style={{
-                        width: `${Number(userInput) * (userInput <= 6 ? 95 : 75)}px`, //allows for dynamic width change of wordle box
+                        width: `${Number(userInput) * (userInput <= 6 ? 95 : 75)}px`,
                     }}
                 >
                     <div className="wordle-board-content">
-                        {board.map((row, rowIndex) => ( //dynamically creates n+1 divs (1 for each row)
-                            <WordleRow //moved row and letter box handling to components
+                        {board.map((row, rowIndex) => ( //dynamically create n+1 divs
+                            <WordleRow // row and letter box handling in components
                                 key={rowIndex}
                                 rowLetters={row}
                                 rowIndex={rowIndex}
@@ -150,6 +149,7 @@ function WordleBoard() {
                             />
                         ))}
                     </div>
+                    {/* On screen keyboard */}
                     <WordleKeyBoard 
                         onLetterInput={handleLetterInput}
                         onBackspace={handleBackspace}

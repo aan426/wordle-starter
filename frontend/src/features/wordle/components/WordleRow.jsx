@@ -13,6 +13,13 @@ function WordleRow({
     onSubmitGuess,
     onRevealComplete
 }) {
+
+    const firstFreeCol = rowLetters.findIndex(
+        letter => letter === ''
+    );
+    const targetIndex = firstFreeCol === -1
+        ? userInput - 1
+        : firstFreeCol;
     return (
         <div //Moved whole dive from WordleBoard
             className="wordle-row" 
@@ -26,6 +33,7 @@ function WordleRow({
                     letter={letter}
                     rowIndex={rowIndex}
                     colIndex={colIndex}
+                    firstFreeCol={targetIndex}
                     isActive={
                         rowIndex === currentRow &&
                         !currRowGuessResults
